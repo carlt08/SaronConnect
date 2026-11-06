@@ -1,0 +1,128 @@
+1. What is left to do
+A. Before you demonstrate it (about an hour)
+Run npm install and npm start, then walk through the demonstration checklist in README.md.
+Replace the placeholder images in images with your own photographs.
+Keep the folder structure and filenames.
+If you use .jpg or .png, change the extension for that entry in images.config.ts.
+Then use Reset demo data, because seeded records store image paths.
+Replace the placeholder contact details (see section 2).
+Test on a real phone on your network with npx ng serve --host 0.0.0.0.
+Open http://<your-PC-IP>:4200 from the phone.
+Confirm with the councillor that the following are acceptable:
+the wording in the footer and privacy notice
+using the municipality's name
+the SeeClickFix link
+the ward description
+B. Before real residents use it
+Build the .NET backend and database (see section 3).
+Add real authentication and roles.
+Get the privacy notice reviewed by a POPIA information officer or a lawyer.
+Add the production work (see section 3, steps 8–10): hosting, backups, monitoring, email and SMS or WhatsApp notifications, and a real map.
+2. What is placeholder or demo-only
+Area	Where	What to do
+Images (17 SVG illustrations)	src/assets/images/**	Replace with real photos.
+Councillor name, ward, email, phone, address, hours	Seed in demo-seed.ts (buildSeedCouncillor); editable in Admin > Settings	Enter the real details.
+Municipal general enquiries number and email	toBeConfirmed in saron.config.ts	Add verified details to the config and the footer, contact, services and unavailable pages.
+Emergency number 080 131 3553	saronConfig.emergencyNumber	Keep, but confirm it is still correct.
+SeeClickFix URL	saronConfig.municipalReportingUrl	Confirm the link is still valid.
+Discover Saron directory (schools, churches, businesses, landmarks)	discover.data.ts	Replace each "[Placeholder]" with verified local information.
+History timeline	Same file	Supplied facts only. Add more only with sources.
+20 cases, 7 projects, 8 announcements, notifications	demo-seed.ts	Demo only. Remove from production.
+Fake residents, 071 555 01xx numbers, @example.com emails	demo-seed.ts	Demo only.
+Municipal references DEMO-SCF-…	demo-seed.ts	Demo only.
+Demo login councillor@demo.saronconnect.local / demo1234	saronConfig.demoLogin, DemoAuthService	Replace with real authentication.
+Browser storage of all data	DemoDataService, StorageService	Replace with API calls.
+Map pin on the report form	councillor-form.page.html	Needs a real map component.
+Notifications (bell only)	NotificationService	Needs email, SMS or WhatsApp via the backend.
+Home page statistics	Computed from demo data	Will reflect real data once the backend exists.
+Privacy notice	privacy.page.ts	Draft only; needs legal review.
+Project and announcement images	Placeholder images chosen from a fixed list	Add real image upload.
+Assignees list	saronConfig.assignees	Replace with real staff from the backend.
+3. How to complete the whole project
+Content pass. Replace images, contact details and directory entries, and check that no "To be confirmed" remains on screens where it matters.
+Stakeholder demo. Run the 9-step checklist in the README with the councillor and collect feedback.
+Backend foundation. Create an ASP.NET Core Web API solution with PostgreSQL and EF Core.
+Entities: Case, CaseUpdate, CaseNote, CaseActivity, Attachment, Project, Milestone, ProjectUpdate, Announcement, Notification, User and Role.
+Add migrations.
+Implement the endpoints listed in api-integration-plan.md.
+Business rules on the server.
+Unique SC-YYYY-NNNN references.
+A status of "Municipal Reference Recorded" requires a recorded municipal reference.
+The public tracking endpoint returns only the public view.
+The assistance on/off switch is enforced on the server.
+Authentication and roles. Use ASP.NET Identity or an external identity provider. Roles are councillor and assistant, with residents anonymous. Rate-limit the public endpoints. Replace adminGuard and DemoAuthService.
+Frontend integration. Re-implement the methods of CaseService, ProjectService, AnnouncementService, DashboardService, NotificationService and SettingsService with HttpClient, keeping their method names. Remove DemoDataService, demo-seed.ts and the demo banner. Set apiBaseUrl in environments.
+File storage. Store uploads in blob or disk storage outside the web root, validate content type and size, and scan them.
+Notifications. Add email and SMS or WhatsApp (for example via WhatsApp Business API or an SMS gateway) for new-case alerts and resident updates, respecting consent.
+POPIA and security. Review the privacy notice, define a retention and deletion policy, add an audit log of access to resident data, enable HTTPS, security headers and backups, and run a penetration check.
+Production readiness. Set up hosting, CI/CD, monitoring and error logging, accessibility testing on low-end Android phones, and a real map (for example Leaflet with OpenStreetMap). Add unit and end-to-end tests.
+4. Prompt to save for future use
+Copy everything inside the block below.
+# SaronConnect: Phase 2 prompt (backend + production)
+
+Act as a senior full-stack engineer (Angular 20 + ASP.NET Core) and security-minded product developer.
+
+## Context
+SaronConnect is a community platform for Saron, Western Cape, South Africa. A completed frontend-only demonstration exists in this workspace (Angular 20, standalone components, signals, SCSS, no UI framework). It runs entirely on demo data in browser localStorage.
+
+Read first, in this order:
+1. README.md
+2. docs/architecture.md
+3. docs/api-integration-plan.md
+4. docs/demo-data.md
+5. src/app/core/models, src/app/core/services, src/app/core/config
+
+Key architecture facts:
+- Components never touch storage. They use domain services: CaseService, ProjectService, AnnouncementService, DashboardService, NotificationService, SettingsService, MunicipalReportingService, DemoAuthService.
+- DemoDataService + StorageService are the demo persistence layer and must be replaced by HttpClient calls without changing component code.
+- The public tracking page only receives PublicCaseView (no resident details, no internal notes).
+- Direct municipal reporting redirects to the official SeeClickFix URL and must never create a SaronConnect case or claim a municipal ticket exists.
+- Status "Municipal Reference Recorded" requires a recorded municipal reference.
+- SaronConnect is an independent community platform, not the official Drakenstein Municipality website. Keep that disclaimer.
+
+## Task
+Build the production backend and integrate it with the existing frontend.
+
+### 1. Backend (new folder /backend or a separate solution)
+- ASP.NET Core Web API, PostgreSQL, EF Core with migrations, clean layering (API, Application, Domain, Infrastructure).
+- Implement the endpoints in docs/api-integration-plan.md (cases, notes, updates, municipal reference, public tracking, projects, announcements, dashboard, reports, health, settings, notifications, attachments).
+- Server-side rules: unique SC-{year}-{sequence} references, status transition rules, public/private payload separation, councillor-assistance switch enforced server-side, consent timestamp stored.
+- Authentication and roles (councillor, assistant); residents are anonymous. No demo credentials in production.
+- File uploads: validate type and size, scan, store outside the web root.
+- Rate limiting on POST /api/cases and GET /api/cases/track/{reference}; security headers; CORS limited to the frontend origin.
+- Audit log of access to resident data. Seed script for development only.
+- OpenAPI/Swagger, structured logging, health checks.
+
+### 2. Frontend integration
+- Re-implement the services with HttpClient, keeping method names and return types where possible.
+- Add an auth interceptor, error interceptor and loading/error states.
+- Replace adminGuard and DemoAuthService with real auth.
+- Remove demo-only code: DemoDataService, demo-seed.ts, demo banner, demo login hints, "Reset demo data".
+- Keep PublicCaseView as the only model used by the tracking page.
+
+### 3. Production features
+- Email and SMS/WhatsApp notifications for new cases and resident updates, honouring each resident's preferred contact method and consent.
+- Real map location picker (Leaflet + OpenStreetMap) on the report form.
+- Real image upload for projects and announcements.
+- Staff management for the assignees list.
+
+### 4. Quality
+- Unit tests (services, validators), API integration tests, Playwright end-to-end tests for: direct municipal redirect creates no case; councillor request flow; tracking hides internal notes; assistance switched off redirects to /report/unavailable; CSV export.
+- Accessibility check (keyboard, screen reader, contrast) and performance check on low-end Android devices.
+- POPIA review checklist: data minimisation, consent, retention/deletion, access control, breach process.
+
+## Rules
+- Follow SOLID, strong typing, minimal `any`, lazy-loaded routes, centralised configuration.
+- Do not invent real contact details, historical facts, landmarks or statistics. Mark missing information clearly as placeholders.
+- Do not fake SeeClickFix integration.
+- Do not upgrade dependencies unnecessarily.
+- Inspect the existing code before changing it; reuse its structure.
+- Give a short plan, then continue directly into implementation.
+
+## Delivery
+- Run builds and tests, fix errors, verify every route and the scenarios above.
+- Update README.md and docs/*.md.
+- Finish with: summary of what changed, how to run frontend and backend, environment variables and secrets needed, migration steps, and remaining limitations.
+
+
+If you'd like, I can also write a shorter prompt for the content-only pass in section 1.

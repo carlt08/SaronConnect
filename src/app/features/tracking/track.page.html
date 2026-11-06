@@ -1,0 +1,94 @@
+<app-page-header
+  eyebrow="Track a Request"
+  title="See how your request is progressing"
+  subtitle="Enter the SaronConnect reference you received when you asked for councillor assistance."
+/>
+
+<section class="section">
+  <div class="container narrow stack">
+    <form class="card card--pad" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div class="field" [class.field--invalid]="field.invalid && field.touched">
+        <label class="field__label" for="reference">SaronConnect reference</label>
+        <div class="lookup">
+          <input id="reference" class="input" type="text" [formControl]="field" placeholder="SC-2026-1001" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button type="submit" class="btn btn--primary" [disabled]="state() === 'loading'"><app-icon name="search" /> Track</button>
+        </div>
+        @if (field.invalid && field.touched) {
+          <span class="field__error" role="alert">Please enter a reference like SC-2026-1001.</span>
+        } @else {
+          <span class="field__hint">You will find it on your confirmation screen. Municipal ticket numbers from SeeClickFix will not work here.</span>
+        }
+      </div>
+      @if (demoMode && demoReferences().length) {
+        <p class="small muted demo-refs">
+          Demo references to try:
+          @for (ref of demoReferences(); track ref) {
+            <button type="button" class="chip" (click)="useDemo(ref)">{{ ref }}</button>
+          }
+        </p>
+      }
+    </form>
+
+    @switch (state()) {
+      @case ('loading') {
+        <div class="card"><app-loading label="Looking up your request..." /></div>
+      }
+      @case ('not-found') {
+        <div class="card">
+          <app-empty-state icon="search" title="No request found" message="Check the reference and try again. References look like SC-2026-1001.">
+            <a routerLink="/report" class="btn btn--secondary">Report an issue</a>
+          </app-empty-state>
+        </div>
+      }
+      @case ('found') {
+        @if (result(); as r) {
+          <article class="card card--pad result" aria-live="polite">
+            <header class="result__head">
+              <div>
+                <p class="small muted">Reference</p>
+                <h2 class="result__ref">{{ r.reference }}</h2>
+              </div>
+              <app-badge kind="caseStatus" [value]="r.status" />
+            </header>
+
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.description }}</p>
+
+            <dl class="facts facts--2">
+              <div><dt>Category</dt><dd>{{ categoryLabel() }}</dd></div>
+              <div><dt>Location</dt><dd>{{ r.location }}</dd></div>
+              <div><dt>Submitted</dt><dd>{{ r.submittedAt | date: 'd MMM y' }}</dd></div>
+              <div><dt>Last updated</dt><dd>{{ r.updatedAt | date: 'd MMM y, HH:mm' }}</dd></div>
+              <div><dt>Councillor assistance</dt><dd>{{ r.assistanceStatus }}</dd></div>
+              <div>
+                <dt>Municipal reference</dt>
+                <dd>{{ r.municipalReference ?? notRecorded }}</dd>
+              </div>
+            </dl>
+
+            @if (r.municipalReference) {
+              <div class="alert alert--success"><app-icon name="check-circle" /> <div>The councillor has recorded this municipal reference. Use it when contacting the municipality.</div></div>
+            } @else {
+              <div class="alert"><app-icon name="info" /> <div>No municipal reference has been recorded. This request is held by SaronConnect and is not an official municipal ticket.</div></div>
+            }
+
+            <h3 class="updates-title">Updates</h3>
+            <ol class="timeline">
+              @for (u of timeline(); track u.id) {
+                <li>
+                  <div class="row">
+                    @if (u.status) {
+                      <app-badge kind="caseStatus" [value]="u.status" />
+                    }
+                    <span class="timeline__meta">{{ u.createdAt | date: 'd MMM y, HH:mm' }}</span>
+                  </div>
+                  <p>{{ u.message }}</p>
+                </li>
+              }
+            </ol>
+          </article>
+        }
+      }
+    }
+  </div>
+</section>

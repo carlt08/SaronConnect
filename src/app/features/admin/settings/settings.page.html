@@ -1,0 +1,94 @@
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="muted">Profile, ward details, reporting options and demo tools.</p>
+  </div>
+</div>
+
+<div class="layout">
+  <form class="card card--pad" [formGroup]="profile" (ngSubmit)="saveProfile()" novalidate>
+    <h2 class="card__title"><app-icon name="user" /> Councillor profile and ward information</h2>
+    <p class="small muted">Shown to residents on the Contact page and in the footer.</p>
+
+    <div class="form-row form-row--2">
+      <div class="field" [class.field--invalid]="invalid('profile', 'fullName')">
+        <label class="field__label" for="fullName">Name</label>
+        <input id="fullName" class="input" type="text" formControlName="fullName" />
+        @if (invalid('profile', 'fullName')) { <span class="field__error" role="alert">Enter a name.</span> }
+      </div>
+      <div class="field" [class.field--invalid]="invalid('profile', 'title')">
+        <label class="field__label" for="title">Title</label>
+        <input id="title" class="input" type="text" formControlName="title" />
+      </div>
+    </div>
+    <div class="field" [class.field--invalid]="invalid('profile', 'ward')">
+      <label class="field__label" for="ward">Ward</label>
+      <input id="ward" class="input" type="text" formControlName="ward" />
+    </div>
+    <div class="form-row form-row--2">
+      <div class="field" [class.field--invalid]="invalid('profile', 'email')">
+        <label class="field__label" for="email">Contact email</label>
+        <input id="email" class="input" type="email" formControlName="email" />
+        @if (invalid('profile', 'email')) { <span class="field__error" role="alert">Enter a valid email address.</span> }
+      </div>
+      <div class="field" [class.field--invalid]="invalid('profile', 'phone')">
+        <label class="field__label" for="phone">Contact telephone</label>
+        <input id="phone" class="input" type="tel" formControlName="phone" />
+      </div>
+    </div>
+    <div class="field">
+      <label class="field__label" for="officeAddress">Office address</label>
+      <input id="officeAddress" class="input" type="text" formControlName="officeAddress" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="officeHours">Office hours</label>
+      <input id="officeHours" class="input" type="text" formControlName="officeHours" />
+    </div>
+    <button type="submit" class="btn btn--primary">Save profile</button>
+  </form>
+
+  <div class="stack">
+    <section class="card card--pad">
+      <h2 class="card__title"><app-icon name="users" /> Councillor assistance</h2>
+      <label class="switch">
+        <input type="checkbox" role="switch" [checked]="assistanceEnabled()" (change)="toggleAssistance($event)" />
+        <span class="switch__track" aria-hidden="true"></span>
+        <span>
+          <strong>{{ assistanceEnabled() ? 'Available to residents' : 'Turned off' }}</strong><br />
+          <span class="small muted">When off, residents cannot submit requests and are directed to the official municipal SeeClickFix option.</span>
+        </span>
+      </label>
+    </section>
+
+    <form class="card card--pad" [formGroup]="reporting" (ngSubmit)="saveReportingUrl()" novalidate>
+      <h2 class="card__title"><app-icon name="external-link" /> Official municipal reporting</h2>
+      <div class="field" [class.field--invalid]="invalid('reporting', 'municipalReportingUrl')">
+        <label class="field__label" for="url">Reporting URL (SeeClickFix)</label>
+        <input id="url" class="input" type="url" formControlName="municipalReportingUrl" />
+        <span class="field__hint">Residents are sent here in a new tab. Must start with https://</span>
+        @if (invalid('reporting', 'municipalReportingUrl')) { <span class="field__error" role="alert">Enter a valid https:// address.</span> }
+      </div>
+      <button type="submit" class="btn btn--secondary">Save URL</button>
+    </form>
+
+    <form class="card card--pad" [formGroup]="notifications" (ngSubmit)="saveNotifications()">
+      <h2 class="card__title"><app-icon name="bell" /> Notification preferences</h2>
+      <div class="stack stack--sm">
+        <label class="check"><input type="checkbox" formControlName="newCase" /> <span>Notify me when a new request arrives</span></label>
+        <label class="check"><input type="checkbox" formControlName="overdueFollowUp" /> <span>Notify me about overdue follow-ups</span></label>
+        <label class="check"><input type="checkbox" formControlName="weeklySummary" /> <span>Send a weekly summary</span></label>
+      </div>
+      <p class="small muted">In this demo, notifications appear only in the bell menu. No emails or messages are sent.</p>
+      <button type="submit" class="btn btn--secondary">Save preferences</button>
+    </form>
+
+    <section class="card card--pad demo">
+      <h2 class="card__title"><app-icon name="refresh" /> Demo data</h2>
+      <p class="small">
+        {{ demoMode ? 'Demo mode is on.' : 'Demo mode is off.' }} All records live in this browser's local storage and are not a production-secure record system.
+        Resetting restores the original sample cases, projects, announcements, notifications and settings.
+      </p>
+      <button type="button" class="btn btn--danger" (click)="resetDemo()"><app-icon name="rotate-ccw" /> Reset demo data</button>
+    </section>
+  </div>
+</div>

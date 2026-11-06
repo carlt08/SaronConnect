@@ -1,0 +1,86 @@
+<app-page-header
+  eyebrow="Discover Saron"
+  title="The story and spirit of Saron"
+  subtitle="From a mission station founded in 1848 to the community of today: history, heritage and everyday life in Saron."
+/>
+
+<section class="section">
+  <div class="container intro">
+    <div>
+      <h2>Where Saron comes from</h2>
+      <p class="lead">
+        Saron was established in 1848 when Johannes Heinrich Kulpmann of the Rhenish Mission Society acquired the farm Leeuwenklip to establish a mission station serving freed slaves and indigenous inhabitants.
+      </p>
+      <p>
+        The settlement became known as Saron, a name of biblical origin meaning &ldquo;flats&rdquo; or &ldquo;plain&rdquo;.
+      </p>
+      <nav class="jump" aria-label="On this page">
+        <button type="button" (click)="scrollTo('timeline')" class="btn btn--secondary btn--sm">History timeline</button>
+        <button type="button" (click)="scrollTo('directory')" class="btn btn--secondary btn--sm">Local directory</button>
+      </nav>
+    </div>
+    <div class="gallery">
+      <app-safe-image class="gallery__main" [src]="images.discover.history" alt="Placeholder illustration of a historic mission church" />
+      <app-safe-image class="gallery__small" [src]="images.discover.heritage" alt="Placeholder illustration of a heritage building" />
+      <app-safe-image class="gallery__small" [src]="images.discover.landscape" alt="Placeholder illustration of the Saron landscape" />
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="timeline">
+  <div class="container">
+    <div class="section__head">
+      <p class="eyebrow">History</p>
+      <h2>A timeline of Saron</h2>
+    </div>
+    <ol class="history">
+      @for (entry of timeline; track entry.title) {
+        <li class="history__item">
+          <div class="history__year">{{ entry.year }}</div>
+          <div class="card card--pad history__card">
+            <h3>{{ entry.title }}</h3>
+            <p>{{ entry.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="directory">
+  <div class="container">
+    <div class="section__head">
+      <p class="eyebrow">Local directory</p>
+      <h2>Heritage, schools, faith and community</h2>
+      <p class="muted">
+        Entries marked <span class="badge badge--demo">Placeholder</span> will be completed with verified local information. Nothing here has been invented.
+      </p>
+    </div>
+    <div class="grid grid--auto-wide">
+      @for (section of directory; track section.id) {
+        <article class="card card--pad">
+          <h3 class="card__title"><span class="kpi__icon"><app-icon [name]="section.icon" /></span> {{ section.title }}</h3>
+          <p class="muted small">{{ section.intro }}</p>
+          <ul class="dir">
+            @for (entry of section.entries; track $index) {
+              <li>
+                <strong>{{ entry.name }}</strong>
+                @if (entry.placeholder) {
+                  <span class="badge badge--demo">Placeholder</span>
+                }
+                <span class="small muted">{{ entry.detail }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+    <div class="card card--pad suggest">
+      <div>
+        <h3>Know something we should add?</h3>
+        <p class="muted">Help build an accurate picture of Saron by sharing local history, organisations and facilities with the ward office.</p>
+      </div>
+      <a routerLink="/contact" class="btn btn--primary">Contact the ward office</a>
+    </div>
+  </div>
+</section>

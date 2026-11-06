@@ -1,0 +1,92 @@
+<section class="section">
+  <div class="container stack">
+    <a routerLink="/development" class="back"><app-icon name="arrow-left" /> All projects</a>
+
+    @if (project(); as p) {
+      <article class="stack">
+        <div class="hero-img">
+          <app-safe-image class="hero-img__img" [src]="p.imageUrl" [fallback]="fallback" [alt]="'Illustration for ' + p.title" [eager]="true" />
+        </div>
+
+        <header>
+          <div class="row">
+            <app-badge kind="projectStatus" [value]="p.status" />
+            <app-badge kind="projectCategory" [value]="p.category" />
+            @if (p.isDemo) {
+              <span class="badge badge--demo">Demonstration project</span>
+            }
+          </div>
+          <h1>{{ p.title }}</h1>
+          <p class="lead">{{ p.description }}</p>
+        </header>
+
+        @if (p.isDemo) {
+          <div class="alert alert--warning" role="note">
+            <app-icon name="alert-triangle" />
+            <div>This is a demonstration project. It is not an approved or funded municipal project.</div>
+          </div>
+        }
+
+        <div class="layout">
+          <div class="stack">
+            <section class="card card--pad">
+              <h2 class="card__title"><app-icon name="trending-up" /> Progress</h2>
+              <div class="progress-row"><strong class="progress-row__pct">{{ p.progress }}%</strong><span class="muted small">{{ completedMilestones() }} of {{ p.milestones.length }} milestones complete</span></div>
+              <app-progress-bar [value]="p.progress" [tone]="p.status === 'delayed' ? 'danger' : 'success'" [label]="'Progress for ' + p.title" />
+            </section>
+
+            <section class="card card--pad">
+              <h2 class="card__title"><app-icon name="flag" /> Milestones</h2>
+              <ol class="timeline">
+                @for (m of sortedMilestones(); track m.id) {
+                  <li [class.is-pending]="!m.completed">
+                    <strong>{{ m.title }}</strong>
+                    <div class="timeline__meta">
+                      @if (m.completed) {
+                        Completed {{ m.completedDate | date: 'd MMM y' }}
+                      } @else {
+                        Target: {{ m.targetDate | date: 'd MMM y' }}
+                      }
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="muted">No milestones have been published yet.</li>
+                }
+              </ol>
+            </section>
+
+            <section class="card card--pad">
+              <h2 class="card__title"><app-icon name="megaphone" /> Progress updates</h2>
+              <ol class="timeline">
+                @for (u of p.updates; track u.id) {
+                  <li>
+                    <p class="update-text">{{ u.message }}</p>
+                    <div class="timeline__meta">{{ u.createdAt | date: 'd MMM y' }}</div>
+                  </li>
+                } @empty {
+                  <li class="muted">No updates have been posted yet.</li>
+                }
+              </ol>
+            </section>
+          </div>
+
+          <aside class="card card--pad">
+            <h2 class="card__title"><app-icon name="info" /> Project facts</h2>
+            <dl class="facts">
+              <div><dt>Location</dt><dd>{{ p.location }}</dd></div>
+              <div><dt>Start date</dt><dd>{{ p.startDate | date: 'd MMM y' }}</dd></div>
+              <div><dt>Expected completion</dt><dd>{{ p.expectedCompletion | date: 'd MMM y' }}</dd></div>
+              <div><dt>Last updated</dt><dd>{{ p.updatedAt | date: 'd MMM y' }}</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </article>
+    } @else {
+      <div class="card">
+        <app-empty-state icon="search" title="Project not found" message="It may have been removed or the link is incorrect.">
+          <a routerLink="/development" class="btn btn--primary">View all projects</a>
+        </app-empty-state>
+      </div>
+    }
+  </div>
+</section>

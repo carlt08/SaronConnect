@@ -1,0 +1,146 @@
+<a routerLink="/admin/projects" class="back"><app-icon name="arrow-left" /> All projects</a>
+
+@if (isEdit() && !project()) {
+  <div class="card">
+    <app-empty-state icon="tool" title="Project not found" message="It may have been deleted or the demo data was reset.">
+      <a routerLink="/admin/projects" class="btn btn--primary">Back to projects</a>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="page-head">
+    <div>
+      <h1>{{ isEdit() ? 'Edit project' : 'New project' }}</h1>
+      <p class="muted">Changes appear on the public Development page straight away.</p>
+    </div>
+    @if (project(); as p) {
+      <a [routerLink]="['/development', p.id]" target="_blank" class="btn btn--secondary btn--sm"><app-icon name="eye" /> View public page</a>
+    }
+  </div>
+
+  <div class="layout">
+    <form class="card card--pad" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2 class="card__title">Project details</h2>
+
+      <div class="field" [class.field--invalid]="invalid('title')">
+        <label class="field__label" for="title">Title <span class="req">*</span></label>
+        <input id="title" class="input" type="text" formControlName="title" maxlength="120" />
+        @if (invalid('title')) { <span class="field__error" role="alert">Enter a title of at least 5 characters.</span> }
+      </div>
+
+      <div class="field" [class.field--invalid]="invalid('description')">
+        <label class="field__label" for="description">Description <span class="req">*</span></label>
+        <textarea id="description" class="textarea" formControlName="description" maxlength="800"></textarea>
+        @if (invalid('description')) { <span class="field__error" role="alert">Enter a description of at least 15 characters.</span> }
+      </div>
+
+      <div class="field" [class.field--invalid]="invalid('location')">
+        <label class="field__label" for="location">Location <span class="req">*</span></label>
+        <input id="location" class="input" type="text" formControlName="location" maxlength="150" />
+        @if (invalid('location')) { <span class="field__error" role="alert">Enter a location.</span> }
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field">
+          <label class="field__label" for="category">Category</label>
+          <select id="category" class="select" formControlName="category">
+            @for (c of categories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="status">Status</label>
+          <select id="status" class="select" formControlName="status">
+            @for (s of statuses; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="progress">Progress: <strong>{{ form.controls.progress.value }}%</strong></label>
+        <input id="progress" class="range" type="range" min="0" max="100" step="5" formControlName="progress" />
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field" [class.field--invalid]="invalid('startDate')">
+          <label class="field__label" for="startDate">Start date</label>
+          <input id="startDate" class="input" type="date" formControlName="startDate" />
+        </div>
+        <div class="field" [class.field--invalid]="invalid('expectedCompletion') || form.hasError('dateOrder')">
+          <label class="field__label" for="end">Expected completion</label>
+          <input id="end" class="input" type="date" formControlName="expectedCompletion" />
+          @if (form.hasError('dateOrder')) { <span class="field__error" role="alert">Completion cannot be before the start date.</span> }
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="imageUrl">Image</label>
+        <select id="imageUrl" class="select" formControlName="imageUrl">
+          @for (i of images; track i.url) { <option [value]="i.url">{{ i.label }}</option> }
+        </select>
+        <span class="field__hint">Placeholder images. Replace the files in src/assets/images to use your own photographs.</span>
+      </div>
+
+      <div class="row">
+        <button type="submit" class="btn btn--primary">{{ isEdit() ? 'Save changes' : 'Create project' }}</button>
+        <a routerLink="/admin/projects" class="btn btn--ghost">Cancel</a>
+      </div>
+    </form>
+
+    @if (project(); as p) {
+      <div class="stack">
+        <section class="card card--pad">
+          <h2 class="card__title"><app-icon name="flag" /> Milestones</h2>
+          <ul class="ms-list">
+            @for (m of sortedMilestones(); track m.id) {
+              <li>
+                <label class="check">
+                  <input type="checkbox" [checked]="m.completed" (change)="toggleMilestone(m.id)" />
+                  <span>
+                    <span [class.done]="m.completed">{{ m.title }}</span><br />
+                    <span class="small muted">{{ m.completed ? 'Completed ' + (m.completedDate | date: 'd MMM y') : 'Target ' + (m.targetDate | date: 'd MMM y') }}</span>
+                  </span>
+                </label>
+                <button type="button" class="btn btn--ghost btn--sm danger" (click)="removeMilestone(m.id)" [attr.aria-label]="'Remove ' + m.title"><app-icon name="trash" /></button>
+              </li>
+            } @empty {
+              <li class="muted small">No milestones yet.</li>
+            }
+          </ul>
+          <form class="ms-form" (submit)="$event.preventDefault(); addMilestone()" novalidate>
+            <div class="field" [class.field--invalid]="milestoneTitle.invalid && milestoneTitle.touched">
+              <label class="field__label" for="msTitle">New milestone</label>
+              <input id="msTitle" class="input" type="text" [formControl]="milestoneTitle" maxlength="120" placeholder="For example: Contractor appointed" />
+              @if (milestoneTitle.invalid && milestoneTitle.touched) { <span class="field__error" role="alert">Enter a milestone title.</span> }
+            </div>
+            <div class="field">
+              <label class="field__label" for="msDate">Target date</label>
+              <input id="msDate" class="input" type="date" [formControl]="milestoneDate" />
+            </div>
+            <button type="submit" class="btn btn--secondary btn--sm"><app-icon name="plus" /> Add milestone</button>
+          </form>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="card__title"><app-icon name="megaphone" /> Public progress updates</h2>
+          <form (submit)="$event.preventDefault(); publishUpdate()" novalidate>
+            <div class="field" [class.field--invalid]="updateMessage.invalid && updateMessage.touched">
+              <label class="field__label" for="upd">New update</label>
+              <textarea id="upd" class="textarea short" [formControl]="updateMessage" maxlength="500" placeholder="Share what has happened and what comes next."></textarea>
+              @if (updateMessage.invalid && updateMessage.touched) { <span class="field__error" role="alert">Enter at least 5 characters.</span> }
+            </div>
+            <button type="submit" class="btn btn--primary btn--sm"><app-icon name="send" /> Publish update</button>
+          </form>
+          <ol class="timeline updates">
+            @for (u of p.updates; track u.id) {
+              <li>
+                <p>{{ u.message }}</p>
+                <div class="timeline__meta">{{ u.createdAt | date: 'd MMM y' }}</div>
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+    } @else {
+      <div class="alert" role="note"><app-icon name="info" /> <div>Save the project first. You can then add milestones and public updates.</div></div>
+    }
+  </div>
+}

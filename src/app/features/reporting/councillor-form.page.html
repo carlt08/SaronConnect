@@ -1,0 +1,233 @@
+<app-page-header
+  eyebrow="Option 2"
+  title="Request councillor assistance"
+  subtitle="Tell us about the issue and the ward councillor's office can help follow up."
+/>
+
+<section class="section">
+  <div class="container narrow stack">
+    <app-emergency-notice [compact]="true" />
+
+    <div class="alert" role="note">
+      <app-icon name="info" />
+      <div>
+        Your request will be submitted to SaronConnect for councillor assistance. <strong>This does not automatically create an official municipal service ticket.</strong>
+        Do not include sensitive or confidential complaints.
+      </div>
+    </div>
+
+    <ol class="stepper" aria-label="Progress">
+      @for (s of steps; track s.key; let i = $index) {
+        <li class="stepper__item" [class.is-done]="i < step()" [class.is-current]="i === step()" [attr.aria-current]="i === step() ? 'step' : null">
+          <span class="stepper__n">
+            @if (i < step()) {
+              <app-icon name="check" size="1rem" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="stepper__label">{{ s.label }}</span>
+        </li>
+      }
+    </ol>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card card--pad">
+      <!-- Step 1: the issue -->
+      @if (step() === 0) {
+        <div formGroupName="issue">
+          <h2>What is the issue?</h2>
+
+          <fieldset class="field fieldset" [class.field--invalid]="invalid('issue.category')">
+            <legend class="field__label">Issue category <span class="req">*</span></legend>
+            <div class="cats">
+              @for (c of categories; track c.value) {
+                <label class="cat">
+                  <input type="radio" formControlName="category" [value]="c.value" class="sr-only" />
+                  <span class="cat__body">
+                    <app-icon [name]="c.icon" size="1.4rem" />
+                    <span>{{ c.label }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+            @if (invalid('issue.category')) {
+              <span class="field__error" role="alert">Please choose the category that fits best.</span>
+            }
+          </fieldset>
+
+          <div class="field" [class.field--invalid]="invalid('issue.title')">
+            <label class="field__label" for="title">Short title <span class="req">*</span></label>
+            <input id="title" class="input" type="text" formControlName="title" maxlength="100" placeholder="For example: Burst pipe in Kerk Street" />
+            @if (invalid('issue.title')) {
+              <span class="field__error" role="alert">{{ errorFor('issue.title') }}</span>
+            }
+          </div>
+
+          <div class="field" [class.field--invalid]="invalid('issue.description')">
+            <label class="field__label" for="description">What is happening? <span class="req">*</span></label>
+            <textarea id="description" class="textarea" formControlName="description" maxlength="1000" placeholder="Describe the problem, when it started and who it affects."></textarea>
+            <span class="field__hint">{{ form.controls.issue.controls.description.value.length }} / 1000 characters</span>
+            @if (invalid('issue.description')) {
+              <span class="field__error" role="alert">{{ errorFor('issue.description') }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Step 2: location and photos -->
+      @if (step() === 1) {
+        <div formGroupName="place">
+          <h2>Where is it?</h2>
+
+          <div class="field" [class.field--invalid]="invalid('place.location')">
+            <label class="field__label" for="location">Street, address or landmark <span class="req">*</span></label>
+            <input id="location" class="input" type="text" formControlName="location" maxlength="200" placeholder="For example: Kerk Street, next to the church" autocomplete="street-address" />
+            <span class="field__hint">The more precise, the faster someone can find it.</span>
+            @if (invalid('place.location')) {
+              <span class="field__error" role="alert">{{ errorFor('place.location') }}</span>
+            }
+          </div>
+
+          <div class="map-placeholder" role="note">
+            <app-icon name="map-pin" size="1.75rem" />
+            <div>
+              <strong>Map pin (coming soon)</strong>
+              <p class="small muted">In a later version you will be able to drop a pin on the map. For now, please describe the location above.</p>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="photos-title">Photos <span class="muted small">(optional)</span></h2>
+        <p class="muted small">Add up to {{ maxFiles }} photos (JPG, PNG or WebP). Please avoid photographing people or private property.</p>
+
+        <label class="upload btn btn--secondary" [class.is-disabled]="photos().length >= maxFiles || processingPhotos()">
+          <app-icon name="camera" />
+          {{ processingPhotos() ? 'Preparing photo...' : 'Add a photo' }}
+          <input
+            type="file"
+            class="sr-only"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            [disabled]="photos().length >= maxFiles || processingPhotos()"
+            (change)="onFilesSelected($event)"
+          />
+        </label>
+
+        @if (photoError()) {
+          <p class="field__error" role="alert">{{ photoError() }}</p>
+        }
+
+        @if (photos().length) {
+          <ul class="previews">
+            @for (p of photos(); track p.id) {
+              <li class="preview">
+                <img [src]="p.url" [alt]="'Preview of ' + p.fileName" />
+                <span class="preview__meta small">{{ p.fileName }} &middot; {{ p.sizeBytes | fileSize }}</span>
+                <button type="button" class="btn btn--secondary btn--sm" (click)="removePhoto(p.id)" [attr.aria-label]="'Remove ' + p.fileName">
+                  <app-icon name="trash" /> Remove
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      <!-- Step 3: about you -->
+      @if (step() === 2) {
+        <div formGroupName="contact">
+          <h2>How can we reach you?</h2>
+          <p class="muted">Only the ward office can see your contact details. They are never shown publicly.</p>
+
+          <div class="field" [class.field--invalid]="invalid('contact.fullName')">
+            <label class="field__label" for="fullName">Your name <span class="req">*</span></label>
+            <input id="fullName" class="input" type="text" formControlName="fullName" autocomplete="name" maxlength="80" />
+            @if (invalid('contact.fullName')) {
+              <span class="field__error" role="alert">{{ errorFor('contact.fullName') }}</span>
+            }
+          </div>
+
+          <div class="form-row form-row--2">
+            <div class="field" [class.field--invalid]="invalid('contact.phone')">
+              <label class="field__label" for="phone">Contact number <span class="req">*</span></label>
+              <input id="phone" class="input" type="tel" inputmode="tel" formControlName="phone" autocomplete="tel" placeholder="082 123 4567" />
+              @if (invalid('contact.phone')) {
+                <span class="field__error" role="alert">{{ errorFor('contact.phone', 'Please enter a South African number, for example 082 123 4567.') }}</span>
+              }
+            </div>
+
+            <div class="field" [class.field--invalid]="invalid('contact.email')">
+              <label class="field__label" for="email">
+                Email address
+                @if (form.controls.contact.controls.preferredContact.value === 'email') {
+                  <span class="req">*</span>
+                } @else {
+                  <span class="muted small">(optional)</span>
+                }
+              </label>
+              <input id="email" class="input" type="email" inputmode="email" formControlName="email" autocomplete="email" />
+              @if (invalid('contact.email')) {
+                <span class="field__error" role="alert">{{ errorFor('contact.email') }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="preferred">Preferred way to be contacted <span class="req">*</span></label>
+            <select id="preferred" class="select" formControlName="preferredContact">
+              @for (m of contactMethods; track m.value) {
+                <option [value]="m.value">{{ m.label }}</option>
+              }
+            </select>
+          </div>
+
+          <section class="review" aria-label="Summary of your request">
+            <h3>Check your request</h3>
+            <dl class="facts">
+              <div><dt>Category</dt><dd>{{ selectedCategoryLabel }}</dd></div>
+              <div><dt>Title</dt><dd>{{ form.controls.issue.controls.title.value }}</dd></div>
+              <div><dt>Location</dt><dd>{{ form.controls.place.controls.location.value }}</dd></div>
+              <div><dt>Photos</dt><dd>{{ photos().length }}</dd></div>
+            </dl>
+          </section>
+
+          <div class="field" [class.field--invalid]="invalid('contact.consent')">
+            <label class="check">
+              <input type="checkbox" formControlName="consent" />
+              <span>
+                I agree that SaronConnect may use my details to follow up on this request, as described in the
+                <a routerLink="/privacy" target="_blank">privacy notice</a>. <span class="req">*</span>
+              </span>
+            </label>
+            @if (invalid('contact.consent')) {
+              <span class="field__error" role="alert">Please tick the box to give your consent.</span>
+            }
+          </div>
+        </div>
+
+        @if (submitError()) {
+          <div class="alert alert--danger" role="alert"><app-icon name="alert-circle" /> <div>{{ submitError() }}</div></div>
+        }
+      }
+
+      <div class="actions">
+        @if (step() > 0) {
+          <button type="button" class="btn btn--secondary btn--lg" (click)="back()" [disabled]="submitting()"><app-icon name="arrow-left" /> Back</button>
+        } @else {
+          <a routerLink="/report" class="btn btn--ghost btn--lg">Cancel</a>
+        }
+
+        @if (step() < steps.length - 1) {
+          <button type="button" class="btn btn--primary btn--lg" (click)="next()">Next <app-icon name="arrow-right" /></button>
+        } @else {
+          <button type="submit" class="btn btn--primary btn--lg" [disabled]="submitting()">
+            @if (submitting()) {
+              Submitting...
+            } @else {
+              <app-icon name="send" /> Submit request
+            }
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+</section>

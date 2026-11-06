@@ -1,0 +1,87 @@
+<div class="admin" [class.drawer-open]="drawerOpen()">
+  <aside class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar__brand">
+      <app-logo link="/admin/dashboard" [light]="true" />
+      <button type="button" class="icon-btn sidebar__close" aria-label="Close menu" (click)="drawerOpen.set(false)"><app-icon name="x" /></button>
+    </div>
+    <p class="sidebar__tag">Councillor dashboard</p>
+    <nav class="sidebar__nav">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="is-active"><app-icon [name]="item.icon" /> {{ item.label }}</a>
+      }
+    </nav>
+    <div class="sidebar__foot">
+      <a routerLink="/" target="_blank" class="sidebar__public"><app-icon name="external-link" /> View public site</a>
+      <p class="sidebar__demo">Demo environment. Sample data only.</p>
+    </div>
+  </aside>
+  @if (drawerOpen()) {
+    <button type="button" class="scrim" aria-label="Close menu" (click)="drawerOpen.set(false)"></button>
+  }
+
+  <div class="admin__main">
+    <header class="topbar">
+      <button type="button" class="icon-btn topbar__menu" aria-label="Open menu" (click)="drawerOpen.set(true)"><app-icon name="menu" size="1.5rem" /></button>
+
+      <form class="topbar__search" role="search" (submit)="$event.preventDefault(); runSearch()">
+        <app-icon name="search" />
+        <input type="search" [formControl]="search" placeholder="Search cases..." aria-label="Search cases" />
+      </form>
+
+      <div class="topbar__actions">
+        <div class="menu-wrap">
+          <button type="button" class="icon-btn" aria-label="Notifications" [attr.aria-expanded]="panel() === 'notifications'" (click)="togglePanel('notifications')">
+            <app-icon name="bell" size="1.4rem" />
+            @if (notifications.unreadCount() > 0) {
+              <span class="bell-count">{{ notifications.unreadCount() }}</span>
+            }
+          </button>
+          @if (panel() === 'notifications') {
+            <div class="dropdown dropdown--wide" role="dialog" aria-label="Notifications">
+              <div class="dropdown__head">
+                <strong>Notifications</strong>
+                <button type="button" class="btn btn--ghost btn--sm" (click)="notifications.markAllRead()">Mark all read</button>
+              </div>
+              <ul class="notif-list">
+                @for (n of notifications.all().slice(0, 8); track n.id) {
+                  <li>
+                    <button type="button" class="notif" [class.is-unread]="!n.read" (click)="openNotification(n)">
+                      <strong>{{ n.title }}</strong>
+                      <span class="small">{{ n.message }}</span>
+                      <span class="small muted">{{ n.createdAt | relativeTime }}</span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="muted pad">You are all caught up.</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <div class="menu-wrap">
+          <button type="button" class="profile-btn" [attr.aria-expanded]="panel() === 'profile'" (click)="togglePanel('profile')">
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="profile-btn__name only-desktop">{{ councillor().fullName }}</span>
+            <app-icon name="chevron-down" />
+          </button>
+          @if (panel() === 'profile') {
+            <div class="dropdown" role="menu">
+              <div class="dropdown__head dropdown__head--col">
+                <strong>{{ councillor().fullName }}</strong>
+                <span class="small muted">{{ councillor().title }}</span>
+              </div>
+              <a routerLink="/admin/settings" role="menuitem" class="dropdown__item"><app-icon name="sliders" /> Settings</a>
+              <a routerLink="/" target="_blank" role="menuitem" class="dropdown__item"><app-icon name="external-link" /> View public site</a>
+              <button type="button" role="menuitem" class="dropdown__item" (click)="logout()"><app-icon name="log-out" /> Sign out</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="admin__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

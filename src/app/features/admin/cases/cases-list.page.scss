@@ -1,0 +1,37 @@
+.filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+.filters .field {
+  margin-bottom: 0.75rem;
+}
+.filters__clear {
+  align-self: end;
+  margin-bottom: 0.75rem;
+}
+.issue {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 12rem;
+}
+.demo-tag {
+  margin-left: 0.4rem;
+  font-size: 0.68rem;
+  padding: 0.05rem 0.4rem;
+}
+
+@media (min-width: 700px) {
+  .filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .search {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1200px) {
+  .filters {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}

@@ -1,0 +1,154 @@
+.hero {
+  position: relative;
+  color: #fff;
+  min-height: 30rem;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 42, 67, 0.88) 0%, rgba(15, 42, 67, 0.6) 55%, rgba(15, 42, 67, 0.25) 100%);
+}
+.hero__content {
+  position: relative;
+  padding-block: 3rem 5rem;
+  max-width: 1180px;
+}
+.hero__eyebrow {
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #9fe0b9;
+}
+h1 {
+  color: #fff;
+  font-size: clamp(2.1rem, 7vw, 3.6rem);
+  max-width: 14em;
+  margin-bottom: 1rem;
+}
+.hero__lead {
+  font-size: clamp(1.02rem, 2.5vw, 1.25rem);
+  max-width: 38rem;
+  color: #e4edf4;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+  .btn {
+    flex: 1 1 14rem;
+    max-width: 18rem;
+  }
+}
+.hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  font-weight: 700;
+  padding-block: 0.5rem;
+}
+
+.quick {
+  margin-top: -3rem;
+  position: relative;
+  z-index: 2;
+}
+.quick__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.quick__card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  text-decoration: none;
+  color: inherit;
+  min-height: 5.5rem;
+}
+.quick__title {
+  display: block;
+  color: var(--c-navy);
+}
+.quick__text {
+  display: block;
+  line-height: 1.35;
+}
+.quick__chev {
+  margin-left: auto;
+  color: var(--c-muted);
+}
+
+.overview {
+  display: grid;
+  gap: 2rem;
+}
+.info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+.stat {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem;
+  color: var(--c-green-dark);
+  strong {
+    font-size: 1.8rem;
+    line-height: 1.1;
+    color: var(--c-navy);
+  }
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cta__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.cta__emergency {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    min-height: 36rem;
+  }
+  .overview {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

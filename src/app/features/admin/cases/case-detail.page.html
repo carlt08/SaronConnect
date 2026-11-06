@@ -1,0 +1,223 @@
+<a routerLink="/admin/cases" class="back"><app-icon name="arrow-left" /> All cases</a>
+
+@if (case(); as c) {
+  <div class="page-head">
+    <div>
+      <div class="row">
+        <h1>{{ c.reference }}</h1>
+        <app-badge kind="caseStatus" [value]="c.status" />
+        <app-badge kind="casePriority" [value]="c.priority" />
+        @if (c.isDemo) {
+          <span class="badge badge--demo">Demo data</span>
+        }
+      </div>
+      <p class="lead-title">{{ c.title }}</p>
+    </div>
+    <div class="row">
+      <a [routerLink]="['/track', c.reference]" target="_blank" class="btn btn--secondary btn--sm"><app-icon name="eye" /> Resident view</a>
+      @if (isClosed()) {
+        <button type="button" class="btn btn--secondary btn--sm" (click)="reopen()"><app-icon name="rotate-ccw" /> Reopen</button>
+      } @else {
+        <button type="button" class="btn btn--primary btn--sm" (click)="resolve()"><app-icon name="check-circle" /> Mark resolved</button>
+      }
+      <button type="button" class="btn btn--secondary btn--sm danger" (click)="remove()"><app-icon name="trash" /> Delete</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <section class="card card--pad">
+        <h2 class="card__title"><app-icon name="file-text" /> Issue</h2>
+        <p>{{ c.description }}</p>
+        <dl class="facts facts--2">
+          <div><dt>Category</dt><dd>{{ categoryLabel() }}</dd></div>
+          <div><dt>Location</dt><dd>{{ c.location }}</dd></div>
+          <div><dt>Submitted</dt><dd>{{ c.submittedAt | date: 'd MMM y, HH:mm' }}</dd></div>
+          <div><dt>Last updated</dt><dd>{{ c.updatedAt | date: 'd MMM y, HH:mm' }}</dd></div>
+        </dl>
+        @if (c.attachments.length) {
+          <h3 class="sub">Photographs</h3>
+          <ul class="photos">
+            @for (a of c.attachments; track a.id) {
+              <li>
+                <app-safe-image class="photos__img" [src]="a.url" [alt]="'Photo attached to ' + c.reference" />
+                <span class="small muted">{{ a.fileName }} &middot; {{ a.sizeBytes | fileSize }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="small muted">No photographs were uploaded.</p>
+        }
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title"><app-icon name="user" /> Resident <span class="badge badge--warning">Private</span></h2>
+        <dl class="facts facts--2">
+          <div><dt>Name</dt><dd>{{ c.resident.fullName }}</dd></div>
+          <div><dt>Contact number</dt><dd><a [href]="'tel:' + c.resident.phone.replaceAll(' ', '')">{{ c.resident.phone }}</a></dd></div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              @if (c.resident.email) {
+                <a [href]="'mailto:' + c.resident.email">{{ c.resident.email }}</a>
+              } @else {
+                <span class="muted">Not provided</span>
+              }
+            </dd>
+          </div>
+          <div><dt>Preferred contact</dt><dd>{{ contactLabel() }}</dd></div>
+          <div><dt>Consent given</dt><dd>{{ c.consentGivenAt | date: 'd MMM y' }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title"><app-icon name="megaphone" /> Resident-facing updates <span class="badge badge--success">Public</span></h2>
+        <p class="small muted">These appear on the public tracking page.</p>
+        <form class="inline-form" (submit)="$event.preventDefault(); publishUpdate()" novalidate>
+          <div class="field" [class.field--invalid]="updateCtl.invalid && updateCtl.touched">
+            <label class="field__label" for="update">New update for the resident</label>
+            <textarea id="update" class="textarea compact" [formControl]="updateCtl" maxlength="500" placeholder="For example: The municipal team has confirmed a visit on Thursday."></textarea>
+            @if (updateCtl.invalid && updateCtl.touched) {
+              <span class="field__error" role="alert">Enter at least 5 characters.</span>
+            }
+          </div>
+          <button type="submit" class="btn btn--primary btn--sm"><app-icon name="send" /> Publish update</button>
+        </form>
+        <ol class="timeline updates">
+          @for (u of updatesNewestFirst(); track u.id) {
+            <li>
+              <div class="row">
+                @if (u.status) {
+                  <app-badge kind="caseStatus" [value]="u.status" />
+                }
+                <span class="timeline__meta">{{ u.createdAt | date: 'd MMM y, HH:mm' }} &middot; {{ u.author }}</span>
+              </div>
+              <p>{{ u.message }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="card card--pad notes">
+        <h2 class="card__title"><app-icon name="lock" /> Internal notes <span class="badge badge--danger">Never shown to residents</span></h2>
+        <form class="inline-form" (submit)="$event.preventDefault(); saveNote()" novalidate>
+          <div class="field" [class.field--invalid]="noteCtl.invalid && noteCtl.touched">
+            <label class="field__label" for="note">Add an internal note</label>
+            <textarea id="note" class="textarea compact" [formControl]="noteCtl" maxlength="1000" placeholder="Private notes for the ward office."></textarea>
+            @if (noteCtl.invalid && noteCtl.touched) {
+              <span class="field__error" role="alert">Enter a note first.</span>
+            }
+          </div>
+          <button type="submit" class="btn btn--secondary btn--sm"><app-icon name="plus" /> Save note</button>
+        </form>
+        <ul class="note-list">
+          @for (n of notesNewestFirst(); track n.id) {
+            <li>
+              <p>{{ n.text }}</p>
+              <span class="small muted">{{ n.author }} &middot; {{ n.createdAt | date: 'd MMM y, HH:mm' }}</span>
+            </li>
+          } @empty {
+            <li class="muted small">No internal notes yet.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title"><app-icon name="clock" /> Activity timeline</h2>
+        <ol class="timeline">
+          @for (a of activityNewestFirst(); track a.id) {
+            <li>
+              <strong>{{ a.text }}</strong>
+              <div class="timeline__meta">{{ a.actor }} &middot; {{ a.createdAt | date: 'd MMM y, HH:mm' }}</div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <aside class="stack side">
+      <section class="card card--pad">
+        <h2 class="card__title">Status</h2>
+        <div class="field">
+          <label class="field__label" for="status">Change status</label>
+          <select id="status" class="select" [formControl]="statusCtl">
+            @for (s of statuses; track s.value) {
+              <option [value]="s.value" [disabled]="s.value === 'municipal-ref-recorded' && !c.municipalReference">{{ s.label }}</option>
+            }
+          </select>
+          @if (!c.municipalReference) {
+            <span class="field__hint">"Municipal Reference Recorded" is available after you record a reference below.</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field__label" for="statusMessage">Message to resident <span class="muted small">(optional)</span></label>
+          <textarea id="statusMessage" class="textarea compact" [formControl]="statusMessageCtl" maxlength="500" placeholder="Leave blank to use the standard message."></textarea>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" (click)="changeStatus()">Update status</button>
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title">Handling</h2>
+        <div class="field">
+          <label class="field__label" for="priority">Priority</label>
+          <select id="priority" class="select" (change)="setPriority($event)">
+            @for (p of priorities; track p.value) {
+              <option [value]="p.value" [selected]="c.priority === p.value">{{ p.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="assignee">Assigned to</label>
+          <select id="assignee" class="select" (change)="assign($event)">
+            @for (a of assignees; track a) {
+              <option [value]="a" [selected]="c.assignedTo === a">{{ a }}</option>
+            }
+          </select>
+        </div>
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title">Municipal reference</h2>
+        @if (c.municipalReference) {
+          <p class="ref-current"><app-icon name="check-circle" /> <strong>{{ c.municipalReference }}</strong></p>
+          <p class="small muted">Shown to the resident on the tracking page.</p>
+        } @else {
+          <p class="small muted">No verified municipal reference recorded. Only record a reference supplied by the municipality.</p>
+        }
+        <form (submit)="$event.preventDefault(); recordReference()" novalidate>
+          <div class="field" [class.field--invalid]="referenceError()">
+            <label class="field__label" for="muniRef">{{ c.municipalReference ? 'Replace reference' : 'Record reference' }}</label>
+            <input id="muniRef" class="input" type="text" [formControl]="referenceCtl" maxlength="40" placeholder="As shown by the municipality" />
+            @if (referenceError()) {
+              <span class="field__error" role="alert">{{ referenceError() }}</span>
+            }
+          </div>
+          <button type="submit" class="btn btn--secondary btn--block">Save reference</button>
+        </form>
+      </section>
+
+      <section class="card card--pad">
+        <h2 class="card__title">Follow-up</h2>
+        @if (isOverdue()) {
+          <div class="alert alert--danger"><app-icon name="alert-circle" /> <div>This follow-up is overdue.</div></div>
+        }
+        <div class="field">
+          <label class="field__label" for="followUp">Follow-up date</label>
+          <input id="followUp" class="input" type="date" [formControl]="followUpCtl" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn--secondary" (click)="saveFollowUp()">Save date</button>
+          @if (c.followUpDate) {
+            <button type="button" class="btn btn--ghost" (click)="clearFollowUp()">Clear</button>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+} @else {
+  <div class="card">
+    <app-empty-state icon="clipboard" title="Case not found" message="It may have been deleted or the demo data was reset.">
+      <a routerLink="/admin/cases" class="btn btn--primary">Back to cases</a>
+    </app-empty-state>
+  </div>
+}

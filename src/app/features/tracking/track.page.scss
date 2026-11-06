@@ -1,0 +1,52 @@
+.narrow {
+  max-width: 46rem;
+}
+.lookup {
+  display: flex;
+  gap: 0.6rem;
+  .input {
+    flex: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+}
+.demo-refs {
+  margin: 0;
+}
+.chip {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0.25rem 0.35rem 0 0;
+  padding: 0.3rem 0.7rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-alt);
+  color: var(--c-navy);
+  cursor: pointer;
+  &:hover {
+    border-color: var(--c-green);
+  }
+}
+.result__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.result__ref {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.facts {
+  margin: 1rem 0;
+}
+.updates-title {
+  margin-top: 1.5rem;
+}
+.timeline p {
+  margin: 0.35rem 0 0;
+}

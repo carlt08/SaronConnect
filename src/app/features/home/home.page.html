@@ -1,0 +1,130 @@
+<section class="hero">
+  <app-safe-image class="hero__bg" [src]="images.hero.main" alt="Illustration of Saron's landscape with a church, houses and mountains" [eager]="true" />
+  <div class="hero__shade"></div>
+  <div class="container hero__content">
+    <p class="hero__eyebrow">Saron, Western Cape</p>
+    <h1>A better-connected Saron starts here.</h1>
+    <p class="hero__lead">
+      Stay informed, report local issues, follow community developments and connect with the people working to make Saron better.
+    </p>
+    <div class="hero__actions">
+      <a routerLink="/report" class="btn btn--primary btn--lg"><app-icon name="alert-circle" /> Report an Issue</a>
+      <a routerLink="/discover" class="btn btn--light btn--lg"><app-icon name="compass" /> Explore Saron</a>
+    </div>
+    <a routerLink="/news" class="hero__secondary">View Community Updates <app-icon name="arrow-right" /></a>
+  </div>
+</section>
+
+<section class="container quick" aria-label="Quick actions">
+  <div class="grid grid--auto quick__grid">
+    @for (action of quickActions; track action.link) {
+      <a [routerLink]="action.link" class="card card--interactive quick__card">
+        <span class="kpi__icon" [class]="'kpi__icon kpi__icon--' + action.tone"><app-icon [name]="action.icon" size="1.6rem" /></span>
+        <span>
+          <strong class="quick__title">{{ action.title }}</strong>
+          <span class="muted small quick__text">{{ action.text }}</span>
+        </span>
+        <app-icon name="chevron-right" class="quick__chev" />
+      </a>
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="container overview">
+    <div>
+      <p class="eyebrow">Welcome to Saron</p>
+      <h2>A community with a story</h2>
+      <p class="lead">
+        Saron began in 1848 as a mission station established by Johannes Heinrich Kulpmann of the Rhenish Mission Society, and was officially proclaimed a town on 19 December 1929.
+      </p>
+      <p>
+        SaronConnect brings residents, the ward councillor and local information together in one place, so it is easier to ask for help, see what is happening and
+        know who is following up.
+      </p>
+      <div class="row">
+        <a routerLink="/discover" class="btn btn--secondary">Read Saron's story <app-icon name="arrow-right" /></a>
+        <a routerLink="/community" class="btn btn--ghost">Meet the community</a>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card card--pad">
+        <h3 class="card__title"><app-icon name="info" /> Important community information</h3>
+        <ul class="info-list">
+          <li>
+            <app-icon name="alert-triangle" />
+            <span>Emergencies: <a [href]="municipal.emergencyTel"><strong>{{ municipal.emergencyNumber }}</strong></a></span>
+          </li>
+          <li>
+            <app-icon name="user" />
+            <span>Ward office: {{ councillor().fullName }}</span>
+          </li>
+          <li>
+            <app-icon name="external-link" />
+            <span>Official municipal reporting is available on the municipality's SeeClickFix platform.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="stats" aria-label="Demonstration community statistics">
+        @for (s of stats(); track s.label) {
+          <div class="card stat">
+            <app-icon [name]="s.icon" size="1.4rem" />
+            <strong>{{ s.value }}</strong>
+            <span class="small muted">{{ s.label }}</span>
+          </div>
+        }
+      </div>
+      <p class="small muted">Statistics are generated from demonstration data and do not represent real figures.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container">
+    <div class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">Latest updates</p>
+        <h2>News &amp; notices</h2>
+      </div>
+      <a routerLink="/news" class="btn btn--secondary btn--sm">All notices <app-icon name="arrow-right" /></a>
+    </div>
+    <div class="grid grid--auto">
+      @for (a of latestNotices(); track a.id) {
+        <app-announcement-card [announcement]="a" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">Development highlights</p>
+        <h2>What is happening in Saron</h2>
+        <p class="muted">Sample projects that show how progress can be shared with residents. These are demonstration projects, not approved or funded municipal projects.</p>
+      </div>
+      <a routerLink="/development" class="btn btn--secondary btn--sm">All projects <app-icon name="arrow-right" /></a>
+    </div>
+    <div class="grid grid--auto">
+      @for (p of highlightProjects(); track p.id) {
+        <app-project-card [project]="p" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container cta">
+    <div>
+      <h2>Something needs fixing?</h2>
+      <p class="muted">Choose how you would like to report it. It takes about two minutes.</p>
+    </div>
+    <div class="cta__actions">
+      <a routerLink="/report" class="btn btn--primary btn--lg"><app-icon name="alert-circle" /> Report an Issue</a>
+      <a routerLink="/track" class="btn btn--secondary btn--lg">Track a Request</a>
+    </div>
+  </div>
+  <div class="container cta__emergency"><app-emergency-notice [compact]="true" /></div>
+</section>

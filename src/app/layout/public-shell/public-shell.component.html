@@ -1,0 +1,125 @@
+@if (demoMode) {
+  <div class="demo-bar">
+    <div class="container demo-bar__inner">
+      <span><strong>Demonstration mode.</strong> All records are sample data stored in this browser.</span>
+      <a routerLink="/admin/login">Councillor demo login</a>
+    </div>
+  </div>
+}
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <app-logo />
+
+    <nav class="site-nav only-wide" aria-label="Main">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: item.path === '/' }">{{ item.label }}</a>
+      }
+    </nav>
+
+    <div class="site-header__actions">
+      <a routerLink="/report" class="btn btn--primary btn--sm only-wide-flex">
+        <app-icon name="alert-circle" /> Report an Issue
+      </a>
+      <button
+        type="button"
+        class="icon-btn menu-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        aria-label="Menu"
+        (click)="toggleMenu()"
+      >
+        <app-icon [name]="menuOpen() ? 'x' : 'menu'" size="1.6rem" />
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile">
+      <div class="container">
+        @for (item of nav; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: item.path === '/' }">
+            {{ item.label }} <app-icon name="chevron-right" />
+          </a>
+        }
+        <a routerLink="/track">Track a Request <app-icon name="chevron-right" /></a>
+        <a routerLink="/report" class="btn btn--primary btn--lg btn--block mobile-menu__cta">
+          <app-icon name="alert-circle" /> Report an Issue
+        </a>
+      </div>
+    </nav>
+  }
+</header>
+
+<main id="main" tabindex="-1" class="site-main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <app-logo [light]="true" />
+      <p class="footer-tagline">Your town. Your community. Your connection.</p>
+      <p class="small">
+        SaronConnect is an independent community platform that helps residents of Saron stay informed, report local issues and follow community developments.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Explore</h2>
+      <ul class="footer-links">
+        @for (item of nav; track item.path) {
+          <li><a [routerLink]="item.path">{{ item.label }}</a></li>
+        }
+        <li><a routerLink="/track">Track a Request</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Municipal contact</h2>
+      <ul class="footer-contact">
+        <li>
+          <app-icon name="alert-triangle" />
+          <span>Emergencies<br /><a [href]="municipal.emergencyTel" class="footer-tel">{{ municipal.emergencyNumber }}</a></span>
+        </li>
+        <li>
+          <app-icon name="globe" />
+          <span>{{ municipal.municipalityName }}<br /><a [href]="municipal.municipalWebsite" target="_blank" rel="noopener noreferrer">Official website</a></span>
+        </li>
+        <li>
+          <app-icon name="phone" />
+          <span>General enquiries<br />{{ toBeConfirmed }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Ward office</h2>
+      <ul class="footer-contact">
+        <li><app-icon name="user" /><span>{{ councillor().fullName }}<br />{{ councillor().title }}</span></li>
+        <li><app-icon name="mail" /><span>{{ councillor().email }}</span></li>
+      </ul>
+      <p class="small"><a routerLink="/privacy">Privacy notice</a></p>
+    </div>
+  </div>
+
+  <div class="container footer-legal">
+    <p>
+      <strong>Not an official municipal website.</strong> SaronConnect is a community platform. It is not the official website of {{ municipal.municipalityName }}
+      and is not endorsed by or affiliated with the municipality.
+    </p>
+    <p class="footer-legal__row">
+      <span>&copy; {{ year }} SaronConnect (demonstration)</span>
+      @if (demoMode) {
+        <button type="button" class="footer-reset" (click)="resetDemo()"><app-icon name="rotate-ccw" /> Reset demo data</button>
+      }
+    </p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="home" size="1.4rem" /><span>Home</span></a>
+  <a routerLink="/report" routerLinkActive="is-active" class="bottom-nav__report"><app-icon name="alert-circle" size="1.4rem" /><span>Report</span></a>
+  <a routerLink="/track" routerLinkActive="is-active"><app-icon name="search" size="1.4rem" /><span>Track</span></a>
+  <a routerLink="/news" routerLinkActive="is-active"><app-icon name="megaphone" size="1.4rem" /><span>News</span></a>
+</nav>

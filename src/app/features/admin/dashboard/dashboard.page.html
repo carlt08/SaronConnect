@@ -1,0 +1,106 @@
+<div class="page-head">
+  <div>
+    <h1>Welcome back, {{ councillor().fullName }}</h1>
+    <p class="muted">Here is what needs your attention today. All data is demonstration data.</p>
+  </div>
+  <a routerLink="/admin/cases" class="btn btn--primary"><app-icon name="clipboard" /> Manage cases</a>
+</div>
+
+<div class="kpis">
+  @for (k of kpis(); track k.label) {
+    <a class="card card--interactive kpi" [routerLink]="k.link" [queryParams]="k.query">
+      <span class="kpi__icon" [class]="'kpi__icon' + (k.tone ? ' kpi__icon--' + k.tone : '')"><app-icon [name]="k.icon" size="1.5rem" /></span>
+      <span>
+        <span class="kpi__value">{{ k.value }}</span>
+        <span class="kpi__label">{{ k.label }}</span>
+      </span>
+    </a>
+  }
+</div>
+
+<div class="grid-main">
+  <section class="card card--pad span-2">
+    <div class="row row--between">
+      <h2 class="card__title">Recent cases</h2>
+      <a routerLink="/admin/cases" class="btn btn--ghost btn--sm">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table table--stack">
+        <thead>
+          <tr><th>Reference</th><th>Issue</th><th>Status</th><th>Submitted</th></tr>
+        </thead>
+        <tbody>
+          @for (c of s().recentCases; track c.id) {
+            <tr>
+              <td data-label="Reference"><a [routerLink]="['/admin/cases', c.id]"><strong>{{ c.reference }}</strong></a></td>
+              <td data-label="Issue">{{ c.title }}</td>
+              <td data-label="Status"><app-badge kind="caseStatus" [value]="c.status" /></td>
+              <td data-label="Submitted">{{ c.submittedAt | date: 'd MMM y' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card card--pad">
+    <h2 class="card__title">Cases by status</h2>
+    <app-donut-chart [data]="statusChart()" centerLabel="cases" ariaLabel="Cases by status" />
+  </section>
+
+  <section class="card card--pad">
+    <h2 class="card__title">Cases by category</h2>
+    <app-bar-chart [data]="categoryChart()" />
+  </section>
+
+  <section class="card card--pad">
+    <h2 class="card__title"><app-icon name="calendar" /> Upcoming follow-ups</h2>
+    <ul class="list">
+      @for (f of s().upcomingFollowUps; track f.caseId) {
+        <li>
+          <a [routerLink]="['/admin/cases', f.caseId]" class="list__main">
+            <strong>{{ f.reference }}</strong>
+            <span class="small muted">{{ f.title }}</span>
+          </a>
+          <span class="badge" [class.badge--danger]="f.overdue" [class.badge--info]="!f.overdue">
+            {{ f.overdue ? 'Overdue: ' : '' }}{{ f.date | date: 'd MMM' }}
+          </span>
+        </li>
+      } @empty {
+        <li><app-empty-state icon="calendar" title="No follow-ups scheduled" /></li>
+      }
+    </ul>
+  </section>
+
+  <section class="card card--pad">
+    <h2 class="card__title"><app-icon name="trending-up" /> Latest activity</h2>
+    <ul class="list">
+      @for (a of s().latestActivity; track a.id) {
+        <li>
+          <a [routerLink]="['/admin/cases', a.caseId]" class="list__main">
+            <span>{{ a.text }}</span>
+            <span class="small muted">{{ a.reference }} &middot; {{ a.createdAt | relativeTime }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card card--pad">
+    <div class="row row--between">
+      <h2 class="card__title"><app-icon name="megaphone" /> Recent announcements</h2>
+      <a routerLink="/admin/announcements" class="btn btn--ghost btn--sm">Manage</a>
+    </div>
+    <ul class="list">
+      @for (a of s().recentAnnouncements; track a.id) {
+        <li>
+          <a [routerLink]="['/admin/announcements', a.id]" class="list__main">
+            <strong>{{ a.title }}</strong>
+            <span class="small muted">{{ a.publishedAt | date: 'd MMM y' }}</span>
+          </a>
+          <span class="badge" [class.badge--success]="a.published" [class.badge--warning]="!a.published">{{ a.published ? 'Published' : 'Draft' }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
