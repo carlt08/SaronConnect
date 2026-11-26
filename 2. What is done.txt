@@ -60,6 +60,6 @@ Demo mode only: npm start
 
 E. Source code and deployment
 - All code is in https://github.com/carlt08/SaronConnect (branch main).
-- Every push to main builds the demo (Demo mode) and publishes it to GitHub Pages via .github/workflows/deploy.yml:
-  https://carlt08.github.io/SaronConnect/
-- GitHub Pages only hosts static files, so the live site is the demo. The API is not hosted yet.
+- The site is not published anywhere yet. A ready GitHub Pages workflow (.github/workflows/deploy.yml) builds the demo and can be run by hand
+  from the Actions tab when wanted (it would publish to https://carlt08.github.io/SaronConnect/).
+- GitHub Pages only hosts static files, so it could only show the demo. The API is not hosted yet.
