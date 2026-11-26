@@ -57,3 +57,9 @@ D. How to run
 3. In backend/: dotnet run --project src/SaronConnect.API   (https://localhost:7001, Swagger at /swagger)
 4. In the project root: npm run start:api   (http://localhost:4200)
 Demo mode only: npm start
+
+E. Source code and deployment
+- All code is in https://github.com/carlt08/SaronConnect (branch main).
+- Every push to main builds the demo (Demo mode) and publishes it to GitHub Pages via .github/workflows/deploy.yml:
+  https://carlt08.github.io/SaronConnect/
+- GitHub Pages only hosts static files, so the live site is the demo. The API is not hosted yet.

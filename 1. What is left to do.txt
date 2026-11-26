@@ -19,6 +19,7 @@ B. Before real residents use it (must do)
 - Get the privacy notice reviewed by a POPIA information officer or a lawyer.
 - Define a retention and deletion policy (cases, uploaded photos, audit log, sent-message outbox).
 - Hosting: one server (or service) that serves the Angular app and the API under the same address, with /api routed to the API, over HTTPS.
+  GitHub Pages (where the demo runs) cannot host the API; use for example Azure App Service, a small VPS or Render.
   Run only one API instance (otherwise messages could be sent twice).
 - Backups of the database and the uploads folder, plus monitoring and error logging.
 - Decide whether to move from SQLite to PostgreSQL (recommended once usage grows). Steps are in backend/docs/database.md.
