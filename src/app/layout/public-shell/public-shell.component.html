@@ -109,7 +109,7 @@
       and is not endorsed by or affiliated with the municipality.
     </p>
     <p class="footer-legal__row">
-      <span>&copy; {{ year }} SaronConnect (demonstration)</span>
+      <span>&copy; {{ year }} SaronConnect{{ demoMode ? ' (demonstration)' : '' }}</span>
       @if (demoMode) {
         <button type="button" class="footer-reset" (click)="resetDemo()"><app-icon name="rotate-ccw" /> Reset demo data</button>
       }

@@ -1,4 +1,4 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, Injector, effect, inject, untracked } from '@angular/core';
 import { AbstractControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { saronConfig } from '../../../core/config/saron.config';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -25,7 +25,8 @@ function httpsUrl(control: AbstractControl): ValidationErrors | null {
 export class SettingsPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly settings = inject(SettingsService);
-  private readonly data = inject(DemoDataService);
+  // Resolved only when needed, so API mode never creates the browser-storage demo data.
+  private readonly injector = inject(Injector);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
 
@@ -123,7 +124,7 @@ export class SettingsPage {
       danger: true
     });
     if (ok) {
-      this.data.reset();
+      this.injector.get(DemoDataService).reset();
       this.toast.success('Demo data has been reset.');
     }
   }

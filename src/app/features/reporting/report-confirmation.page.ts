@@ -52,8 +52,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
             </div>
           </div>
         } @else {
-          <app-empty-state icon="search" title="We could not find that request" message="It may have been removed when the demo data was reset.">
-            <a routerLink="/report" class="btn btn--primary">Report an issue</a>
+          <app-empty-state icon="search" title="We could not show this request" message="The confirmation is only shown straight after you submit. Use your reference number on the tracking page instead.">
+            <a routerLink="/track" class="btn btn--primary">Track a request</a>
           </app-empty-state>
         }
       </div>
@@ -117,7 +117,7 @@ export class ReportConfirmationPage {
   private readonly toast = inject(ToastService);
 
   readonly reference = input.required<string>();
-  protected readonly found = computed(() => this.cases.getByReference(this.reference()));
+  protected readonly found = computed(() => this.cases.receipt(this.reference()));
   protected readonly categoryLabel = computed(() => labelOf(CASE_CATEGORIES, this.found()?.category));
 
   protected async copy(reference: string): Promise<void> {

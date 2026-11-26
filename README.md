@@ -2,18 +2,25 @@
 
 **Your town. Your community. Your connection.**
 
-SaronConnect is a frontend-only demonstration of a community platform for Saron, Western Cape. Residents can discover Saron, report service issues, ask the ward councillor for help, track requests and follow local projects and notices. The ward councillor gets a private dashboard to manage requests, publish updates and keep residents informed.
+SaronConnect is a community platform for Saron, Western Cape. Residents can discover Saron, report service issues, ask the ward councillor for help, track requests and follow local projects and notices. The ward councillor gets a private dashboard to manage requests, publish updates and keep residents informed.
 
 > SaronConnect is an independent community platform. It is **not** the official Drakenstein Municipality website and is not endorsed by or affiliated with the municipality.
 
-There is no backend, database, real authentication, email or WhatsApp integration. Everything runs in the browser on seeded demonstration data.
+The Angular app runs in one of two **data modes**, chosen at build time:
+
+| Mode | What it uses | Start it with |
+| --- | --- | --- |
+| **Demo** | Seeded sample data in the browser. No server, no real accounts. | `npm start` |
+| **API** | The ASP.NET Core (.NET 9) API in [backend/](backend/README.md), with a database, real sign-in and roles | `npm run start:api` (with the API running) |
+
+There is no email or WhatsApp integration yet in either mode.
 
 ## Technology stack
 
 - Angular 20 (standalone components, signals, lazy-loaded routes)
-- TypeScript (strict), Reactive Forms, Angular Router
+- TypeScript (strict), Reactive Forms, Angular Router, HttpClient
 - SCSS with CSS custom properties (no UI framework, no chart library)
-- Browser `localStorage` for demo persistence
+- Demo mode: browser `localStorage`. API mode: ASP.NET Core 9 Web API, EF Core, SQLite or PostgreSQL, ASP.NET Core Identity (see [backend/README.md](backend/README.md))
 
 PrimeNG was deliberately not added: custom components keep the bundle small, work well on older phones and avoid an unnecessary dependency.
 
@@ -28,9 +35,30 @@ The globally installed Angular CLI is not required. Use the local CLI through `n
 
 ```bash
 npm install
-npm start          # http://localhost:4200
-npm run build      # production build in dist/SaronConnect
+npm start          # demo mode, http://localhost:4200
+npm run build      # demo-mode production build in dist/SaronConnect
 ```
+
+### API mode
+
+```bash
+# 1. Start the API (first time: see backend/README.md to create the administrator)
+cd backend && dotnet run --project src/SaronConnect.API      # https://localhost:7001
+
+# 2. In another terminal, from the repository root
+npm run start:api   # http://localhost:4200, /api is proxied to the API
+npm run build:api   # production build in API mode
+```
+
+### Switching between Demo mode and API mode
+
+The mode is a build setting, not a runtime switch, so nobody can change it from the browser.
+
+- `src/environments/environment*.ts` set `dataMode: 'demo' | 'api'` and `apiBaseUrl` (keep `/api`). `angular.json` chooses the file: `development` and `production` use demo; `api-development` and `api` use API mode.
+- `src/app/core/config/app-mode.config.ts` is the single place the app reads the mode from.
+- `src/app/core/data-services.providers.ts` provides either the `Demo*Service` or the `Api*Service` implementation of `CaseService`, `ProjectService`, `AnnouncementService`, `SettingsService`, `DashboardService`, `NotificationService` and `AuthService`. Components only use those abstract services, so they do not change between modes.
+
+In API mode the browser stores nothing in `localStorage`. The sign-in session is an HttpOnly cookie, and residents must enter the phone number they used to track a request.
 
 ## How demo mode works
 
@@ -115,9 +143,9 @@ The URL is never hard-coded elsewhere.
 8. Turn off councillor assistance in Settings: `/report/councillor` redirects to `/report/unavailable`.
 9. Reset the demo data.
 
-## Future API integration
+## Backend and API integration
 
-Components depend on services (`CaseService`, `ProjectService`, `AnnouncementService`, `DashboardService`, `MunicipalReportingService`, `NotificationService`, `DemoDataService`). To add the .NET backend, replace the persistence in those services with `HttpClient` calls. See:
+The API, its architecture, the database, authentication and every endpoint are documented in [backend/README.md](backend/README.md) and [backend/docs/](backend/docs/). Frontend notes:
 
 - [docs/architecture.md](docs/architecture.md)
 - [docs/api-integration-plan.md](docs/api-integration-plan.md)

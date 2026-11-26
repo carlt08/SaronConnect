@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Local database, uploaded files and design-time artefacts. Never commit resident data.
+App_Data/
+*.db
+*.db-shm
+*.db-wal

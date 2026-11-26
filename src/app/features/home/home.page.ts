@@ -11,7 +11,7 @@ import { EmergencyNoticeComponent } from '../../shared/components/emergency-noti
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ProjectCardComponent } from '../../shared/components/project-card/project-card.component';
 import { SafeImageComponent } from '../../shared/components/safe-image/safe-image.component';
-import { isClosedStatus } from '../../shared/utilities/case-helpers';
+import { saronConfig } from '../../core/config/saron.config';
 
 @Component({
   selector: 'app-home-page',
@@ -27,6 +27,7 @@ export class HomePage {
   protected readonly municipal = inject(MunicipalReportingService);
   protected readonly councillor = inject(SettingsService).councillor;
   protected readonly images = IMAGES;
+  protected readonly demoMode = saronConfig.demoMode;
 
   protected readonly latestNotices = computed(() => this.announcements.active().slice(0, 3));
   protected readonly highlightProjects = computed(() =>
@@ -34,12 +35,13 @@ export class HomePage {
   );
 
   protected readonly stats = computed(() => {
-    const all = this.cases.all();
+    const counts = this.cases.publicStats();
+    const suffix = saronConfig.demoMode ? ' (demo)' : '';
     return [
-      { value: all.length, label: 'Requests received (demo)', icon: 'clipboard' },
-      { value: all.filter((c) => isClosedStatus(c.status)).length, label: 'Requests resolved (demo)', icon: 'check-circle' },
-      { value: this.projects.activeCount(), label: 'Active projects (demo)', icon: 'tool' },
-      { value: this.announcements.active().length, label: 'Current notices (demo)', icon: 'megaphone' }
+      { value: counts.received, label: `Requests received${suffix}`, icon: 'clipboard' },
+      { value: counts.resolved, label: `Requests resolved${suffix}`, icon: 'check-circle' },
+      { value: this.projects.activeCount(), label: `Active projects${suffix}`, icon: 'tool' },
+      { value: this.announcements.active().length, label: `Current notices${suffix}`, icon: 'megaphone' }
     ];
   });
 

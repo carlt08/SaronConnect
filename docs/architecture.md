@@ -9,9 +9,10 @@ src/app/
   core/
     config/      saron.config.ts (app settings), images.config.ts, labels.config.ts (statuses, categories, tones)
     data/        demo-seed.ts (seed builders), discover.data.ts (static Saron content)
-    guards/      adminGuard (demo), assistanceGuard
+    guards/      adminGuard, assistanceGuard, route resolvers that load API data
     models/      typed interfaces (Case, Project, Announcement, ...)
-    services/    data and application services
+    services/    abstract data services, plus demo/ and api/ implementations
+    data-services.providers.ts  picks the demo or API implementations
   shared/
     components/  icon, logo, badge, progress-bar, safe-image, charts, pagination, toast, confirm dialog, cards
     pipes/       relativeTime, fileSize
@@ -20,7 +21,7 @@ src/app/
   features/      home, discover, community, municipal-services, reporting, tracking,
                  development, announcements, contact, privacy, not-found, admin/*
 src/assets/images/  placeholder SVGs, grouped by purpose
-src/environments/   environment files (placeholder API base URL, unused in demo mode)
+src/environments/   dataMode ('demo' | 'api') and apiBaseUrl per build configuration
 src/styles/         design tokens, base, layout, shared component styles
 ```
 
@@ -29,17 +30,17 @@ src/styles/         design tokens, base, layout, shared component styles
 ```
 Components (pages, shells)
    |  read signals, call methods
-Domain services: CaseService, ProjectService, AnnouncementService, DashboardService,
-                 NotificationService, SettingsService, MunicipalReportingService, DemoAuthService
-   |
-DemoDataService  (seed + persistence, PersistedState<T> signals)
-   |
-StorageService   (the only code that touches localStorage / sessionStorage)
+Abstract services: CaseService, ProjectService, AnnouncementService, DashboardService,
+                   NotificationService, SettingsService, AuthService  (+ MunicipalReportingService)
+   |                                   |
+Demo* implementations                  Api* implementations (services/api/)
+   |                                   |
+DemoDataService -> StorageService      HttpClient -> /api (ASP.NET Core, see backend/)
 ```
 
-- **Components never access storage.** They use domain services.
-- **DemoDataService** seeds on first launch, persists every change and resets to seed. It is the piece that disappears when an API exists.
-- **CaseService** owns all case rules: reference generation, status changes, municipal reference validation, public/internal separation and the public view mapping (`toPublicView`).
+- **Components never access storage or HTTP.** They use the abstract services, which are provided by `provideDataServices()` according to `environment.dataMode`.
+- **DemoDataService** seeds on first launch, persists every change and resets to seed. It is only created in demo mode.
+- **DemoCaseService** owns the demo case rules. **ApiCaseService** applies the same client-side checks for instant feedback, but the API enforces every rule again, and it is the authority.
 - **MunicipalReportingService** is deliberately separate from case management. It only exposes the configured SeeClickFix URL and emergency details. It never creates a case and never claims a municipal ticket exists.
 - **DashboardService** derives KPIs, charts, reports and CSV export from case/project/announcement signals.
 - **Toast and Confirm services** drive host components in the root `App` component.
@@ -60,9 +61,10 @@ StorageService   (the only code that touches localStorage / sessionStorage)
 
 `app.routes.ts` lazy-loads every page with `loadComponent`, and the admin area with `loadChildren` (`features/admin/admin.routes.ts`). Route params are bound to component inputs (`withComponentInputBinding`).
 
-## Replacing the demo layer
+## Demo and API implementations
 
-1. Add `HttpClient` and an API base URL from `environment.ts`.
-2. Re-implement the methods in each domain service against the endpoints in [api-integration-plan.md](api-integration-plan.md), keeping the method signatures.
-3. Remove `DemoDataService`, `demo-seed.ts` and `DemoAuthService`; replace `adminGuard` with real authentication.
-4. Move the rules in `CaseService` (reference generation, status transitions, public view mapping) to the API and keep the Angular service as a thin client.
+- Mutations keep the same component-facing signatures in both modes. In API mode they send the request, then replace the cached record with the server's version. If the server refuses, a toast explains why and the record is reloaded.
+- Route resolvers in `admin.routes.ts` (`loadCases`, `loadCase`, `loadDashboard` and others) fetch API data before an admin page opens. In demo mode they complete immediately.
+- In API mode, an app initializer checks the session (`GET /api/auth/me`, which also issues the CSRF cookie) and loads public settings before the first screen.
+- `sessionExpiredInterceptor` returns staff to the login page when the API reports that the session has ended.
+- The `isDemo` badges and the demo wording only appear in demo mode.

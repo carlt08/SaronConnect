@@ -66,7 +66,7 @@
           </li>
         </ul>
       </div>
-      <div class="stats" aria-label="Demonstration community statistics">
+      <div class="stats" aria-label="Community statistics">
         @for (s of stats(); track s.label) {
           <div class="card stat">
             <app-icon [name]="s.icon" size="1.4rem" />
@@ -75,7 +75,9 @@
           </div>
         }
       </div>
-      <p class="small muted">Statistics are generated from demonstration data and do not represent real figures.</p>
+      @if (demoMode) {
+        <p class="small muted">Statistics are generated from demonstration data and do not represent real figures.</p>
+      }
     </div>
   </div>
 </section>
@@ -103,7 +105,7 @@
       <div>
         <p class="eyebrow">Development highlights</p>
         <h2>What is happening in Saron</h2>
-        <p class="muted">Sample projects that show how progress can be shared with residents. These are demonstration projects, not approved or funded municipal projects.</p>
+          <p class="muted">{{ demoMode ? 'Sample projects that show how progress can be shared with residents. These are demonstration projects, not approved or funded municipal projects.' : 'Progress on projects in and around Saron, shared by the ward office.' }}</p>
       </div>
       <a routerLink="/development" class="btn btn--secondary btn--sm">All projects <app-icon name="arrow-right" /></a>
     </div>

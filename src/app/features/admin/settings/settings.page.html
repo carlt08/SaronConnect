@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
     <h1>Settings</h1>
-    <p class="muted">Profile, ward details, reporting options and demo tools.</p>
+    <p class="muted">Profile, ward details and reporting options{{ demoMode ? ' and demo tools' : '' }}.</p>
   </div>
 </div>
 
@@ -58,6 +58,9 @@
           <span class="small muted">When off, residents cannot submit requests and are directed to the official municipal SeeClickFix option.</span>
         </span>
       </label>
+      @if (!demoMode) {
+        <p class="small muted">Only an administrator can change this setting.</p>
+      }
     </section>
 
     <form class="card card--pad" [formGroup]="reporting" (ngSubmit)="saveReportingUrl()" novalidate>
@@ -78,17 +81,26 @@
         <label class="check"><input type="checkbox" formControlName="overdueFollowUp" /> <span>Notify me about overdue follow-ups</span></label>
         <label class="check"><input type="checkbox" formControlName="weeklySummary" /> <span>Send a weekly summary</span></label>
       </div>
-      <p class="small muted">In this demo, notifications appear only in the bell menu. No emails or messages are sent.</p>
+      @if (demoMode) {
+        <p class="small muted">Notifications appear only in the bell menu. No emails or messages are sent in the demo.</p>
+      } @else {
+        <p class="small muted">
+          When email is set up on the server, new-request alerts are emailed to the contact email above. Residents who chose email or WhatsApp
+          receive their confirmation and every public update automatically. Overdue follow-up reminders and the weekly summary are not sent yet.
+        </p>
+      }
       <button type="submit" class="btn btn--secondary">Save preferences</button>
     </form>
 
-    <section class="card card--pad demo">
-      <h2 class="card__title"><app-icon name="refresh" /> Demo data</h2>
-      <p class="small">
-        {{ demoMode ? 'Demo mode is on.' : 'Demo mode is off.' }} All records live in this browser's local storage and are not a production-secure record system.
-        Resetting restores the original sample cases, projects, announcements, notifications and settings.
-      </p>
-      <button type="button" class="btn btn--danger" (click)="resetDemo()"><app-icon name="rotate-ccw" /> Reset demo data</button>
-    </section>
+    @if (demoMode) {
+      <section class="card card--pad demo">
+        <h2 class="card__title"><app-icon name="refresh" /> Demo data</h2>
+        <p class="small">
+          Demo mode is on. All records live in this browser's local storage and are not a production-secure record system.
+          Resetting restores the original sample cases, projects, announcements, notifications and settings.
+        </p>
+        <button type="button" class="btn btn--danger" (click)="resetDemo()"><app-icon name="rotate-ccw" /> Reset demo data</button>
+      </section>
+    }
   </div>
 </div>

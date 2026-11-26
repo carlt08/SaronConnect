@@ -89,6 +89,38 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "api": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kB",
+                  "maximumError": "24kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.api.ts"
+                }
+              ]
+            },
+            "api-development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.api-development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -101,6 +133,10 @@
             },
             "development": {
               "buildTarget": "SaronConnect:build:development"
+            },
+            "api-development": {
+              "buildTarget": "SaronConnect:build:api-development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

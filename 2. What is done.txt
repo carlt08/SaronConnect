@@ -1,0 +1,59 @@
+2. What is done
+Last updated: 26 November 2026
+
+A. Frontend (Angular 20)
+- Public site: home, Discover Saron, community, municipal services, development projects, news and notices, contact, privacy.
+- Reporting: choice page; SeeClickFix option (redirect only, creates nothing in SaronConnect); 3-step councillor assistance form with photos; confirmation page.
+- Tracking page. In API mode the resident must also enter the phone number they used, so a reference alone reveals nothing.
+- Councillor dashboard: KPIs, charts, cases list (search, filter, sort, CSV export), case detail (status, public updates, internal notes, municipal reference, priority, assignee, follow-up), projects, announcements, reports, settings.
+- Two data modes, chosen at build time (not switchable from the browser):
+  Demo mode: npm start / npm run build. Sample data in the browser, demo login.
+  API mode:  npm run start:api / npm run build:api. Uses the .NET API.
+- The demo and API versions of every data service are interchangeable; pages do not change between modes.
+- Demo wording, banners and the "Reset demo data" button only appear in Demo mode.
+- API mode stores nothing in localStorage. The sign-in session is an HttpOnly cookie.
+- Free WhatsApp click-to-chat: "Message on WhatsApp" on the case page opens WhatsApp with the latest update filled in.
+- Consent text on the report form and the privacy notice mention updates by the preferred contact method.
+
+B. Backend (ASP.NET Core Web API, .NET 9) - folder backend/
+- Layered solution: Domain, Application, Infrastructure, API, plus unit and integration test projects.
+- Entities: Case, CaseUpdate, CaseNote, CaseActivity, CaseAttachment, Project, ProjectMilestone, ProjectUpdate, Announcement, AuditLog, SiteSettings, OutboundMessage, plus Identity users and roles.
+- Database: SQLite by default; PostgreSQL by configuration. Separate migration sets for each (InitialCreate, AddOutboundMessages). No EnsureCreated, never drops data.
+- Business rules on the server:
+  Unique SC-YYYY-NNNN references (retries automatically if two arrive at once).
+  "Municipal Reference Recorded" requires a recorded municipal reference; SaronConnect and municipal references are separate.
+  The councillor-assistance on/off switch is enforced on the server.
+  Internal notes are never returned by resident-facing endpoints.
+  Resolved cases keep their full history.
+- Authentication: ASP.NET Core Identity, HttpOnly SameSite=Strict cookie, CSRF tokens, lockout, password rules, password reset tokens.
+- Roles: Administrator (everything, all wards), Councillor (own ward), Resident (submit and track own reports).
+- Initial administrator created once from configuration (user secrets / environment variables). No public admin registration.
+- All reports go to one place: the staff case list. There is no "my reports" page for residents.
+- Anonymous reporting (configurable), tracking by reference plus phone number.
+- Photo uploads checked by content and size, stored outside the web root under random names.
+- Rate limiting on case submission, tracking and sign-in. Security headers. Problem Details errors with no stack traces.
+- Audit log of changes and of staff viewing resident details.
+- Dashboard and report figures calculated from the database.
+- Email notifications (MailKit, free):
+  Residents who chose email: confirmation plus every public update.
+  Councillor's office: alert for each new request (no resident contact details).
+  Development writes emails to backend/src/SaronConnect.API/App_Data/mail instead of sending them.
+  Messages go through an outbox table with automatic retries, so a mail outage never loses an update.
+- WhatsApp automatic messages via Meta's WhatsApp Cloud API: built, switched off by default.
+- Swagger UI, health check (/api/health), OpenAPI document.
+- Tests: 40 unit tests and 15 integration tests, all passing.
+
+C. Documentation
+- README.md (both modes, how to switch).
+- backend/README.md (running, configuration, email and WhatsApp setup, PostgreSQL).
+- backend/docs/architecture.md, database.md, authentication.md, api-endpoints.md.
+- docs/architecture.md and docs/api-integration-plan.md (frontend side).
+
+D. How to run
+1. Once: dotnet dev-certs https --trust
+2. In backend/: dotnet tool restore, then set the first administrator:
+   dotnet user-secrets --project src/SaronConnect.API set "InitialAdmin:Email" "you@example.org"
+   dotnet user-secrets --project src/SaronConnect.API set "InitialAdmin:Password" "A-Strong-Passw0rd"
+3. In backend/: dotnet run --project src/SaronConnect.API   (https://localhost:7001, Swagger at /swagger)
+4. In the project root: npm run start:api   (http://localhost:4200)
+Demo mode only: npm start

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, Injector, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -27,7 +27,8 @@ export class PublicShellComponent {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
-  private readonly data = inject(DemoDataService);
+  // Resolved only when needed, so API mode never creates the browser-storage demo data.
+  private readonly injector = inject(Injector);
   protected readonly municipal = inject(MunicipalReportingService);
   protected readonly councillor = inject(SettingsService).councillor;
 
@@ -72,7 +73,7 @@ export class PublicShellComponent {
       danger: true
     });
     if (ok) {
-      this.data.reset();
+      this.injector.get(DemoDataService).reset();
       this.toast.success('Demo data has been reset.');
     }
   }

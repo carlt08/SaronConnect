@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { saronConfig } from '../../core/config/saron.config';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
@@ -14,8 +15,8 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
         <div class="alert alert--warning" role="note">
           <app-icon name="alert-triangle" />
           <div>
-            <strong>Demonstration notice.</strong> This text describes the intended design for a production service, guided by POPIA principles. It must be reviewed by the responsible party's
-            information officer before real residents' information is collected. In this demonstration, data is stored only in your browser.
+              <strong>{{ demoMode ? 'Demonstration notice.' : 'Draft notice.' }}</strong> This text describes the intended design for a production service, guided by POPIA principles. It must be reviewed by the responsible party's
+              information officer before real residents' information is collected.{{ demoMode ? ' In this demonstration, data is stored only in your browser.' : '' }}
           </div>
         </div>
 
@@ -29,7 +30,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
           </section>
           <section>
             <h2>Why we collect it</h2>
-            <p>To help the ward councillor's office review, follow up on and update you about your request. We do not use your details for marketing.</p>
+              <p>To help the ward councillor's office review, follow up on and update you about your request. If you choose email or WhatsApp as your preferred contact method, updates on your request are sent that way. We do not use your details for marketing.</p>
           </section>
           <section>
             <h2>Who can see it</h2>
@@ -55,11 +56,19 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
             </p>
           </section>
           <section>
-            <h2>Where demonstration data is stored</h2>
-            <p>
-              In this demonstration, all records are stored in your own browser's local storage. They are not sent to any server and are <strong>not a production-secure record system</strong>.
-              Anyone with access to this browser could view them.
-            </p>
+            @if (demoMode) {
+              <h2>Where demonstration data is stored</h2>
+              <p>
+                In this demonstration, all records are stored in your own browser's local storage. They are not sent to any server and are <strong>not a production-secure record system</strong>.
+                Anyone with access to this browser could view them.
+              </p>
+            } @else {
+              <h2>Where your information is stored</h2>
+              <p>
+                Requests are stored on the SaronConnect server. Access is limited to signed-in ward office staff, and access to resident details is recorded in an audit log.
+                Photos are stored separately from the website and are only shown to authorised staff.
+              </p>
+            }
           </section>
         </article>
 
@@ -79,4 +88,6 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
     }
   `
 })
-export class PrivacyPage {}
+export class PrivacyPage {
+  protected readonly demoMode = saronConfig.demoMode;
+}

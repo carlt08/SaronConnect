@@ -3,8 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { saronConfig } from '../../core/config/saron.config';
 import { Notification } from '../../core/models';
-import { DemoAuthService } from '../../core/services/demo-auth.service';
+import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
@@ -20,17 +21,20 @@ import { RelativeTimePipe } from '../../shared/pipes/relative-time.pipe';
 })
 export class AdminShellComponent {
   private readonly router = inject(Router);
-  private readonly auth = inject(DemoAuthService);
+  private readonly auth = inject(AuthService);
   protected readonly notifications = inject(NotificationService);
   protected readonly councillor = inject(SettingsService).councillor;
+  protected readonly user = this.auth.user;
+  protected readonly demoMode = saronConfig.demoMode;
 
   protected readonly drawerOpen = signal(false);
   protected readonly panel = signal<'none' | 'notifications' | 'profile'>('none');
   protected readonly search = new FormControl('', { nonNullable: true });
 
+  protected readonly displayName = computed(() => this.user()?.fullName ?? this.councillor().fullName);
+
   protected readonly initials = computed(() =>
-    this.councillor()
-      .fullName.replace(/^Cllr\.?\s*/i, '')
+    this.displayName().replace(/^Cllr\.?\s*/i, '')
       .split(' ')
       .filter(Boolean)
       .slice(0, 2)
@@ -84,7 +88,6 @@ export class AdminShellComponent {
   }
 
   protected logout(): void {
-    this.auth.logout();
-    void this.router.navigate(['/admin/login']);
+    this.auth.logout().subscribe(() => void this.router.navigate(['/admin/login']));
   }
 }

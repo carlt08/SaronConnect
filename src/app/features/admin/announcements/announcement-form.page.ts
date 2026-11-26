@@ -184,9 +184,10 @@ export class AnnouncementFormPage {
       this.announcements.update(id, input);
       this.toast.success('Announcement saved.');
     } else {
-      this.announcements.create(input, publishNow);
-      this.toast.success(publishNow ? 'Announcement published.' : 'Draft saved.');
-      void this.router.navigate(['/admin/announcements']);
+      this.announcements.create(input, publishNow).subscribe(() => {
+        this.toast.success(publishNow ? 'Announcement published.' : 'Draft saved.');
+        void this.router.navigate(['/admin/announcements']);
+      });
     }
   }
 

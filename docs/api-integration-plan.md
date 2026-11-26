@@ -1,73 +1,33 @@
-# API integration plan
+# API integration
 
-These endpoints are a **proposal** for the future .NET backend. They are documentation only. The Angular app makes no HTTP calls today and `environment.apiBaseUrl` is an unused placeholder.
+This was originally a proposal. It now describes the implemented integration between the Angular app and the SaronConnect API in `backend/`. The full endpoint reference is in [backend/docs/api-endpoints.md](../backend/docs/api-endpoints.md).
 
-Keep municipal (SeeClickFix) integration separate from SaronConnect case management. SaronConnect does not integrate with SeeClickFix; residents are redirected to the official site.
+SaronConnect does not integrate with SeeClickFix, and that is deliberate for now: residents who choose to report directly are only redirected to the official site, and no SaronConnect case is created. Municipal references are recorded by hand once the municipality supplies them.
 
-## Endpoints
+All reports go to one place, the staff case list. Residents have no "my reports" page; they use the tracking page with their reference and phone number, and get updates by email or WhatsApp if they chose one of those (see "Email and WhatsApp notifications" in [backend/README.md](../backend/README.md)).
 
-| Method | Route | Maps to (Angular service) | Notes |
-| --- | --- | --- | --- |
-| GET | `/api/cases` | `CaseService.all` | Councillor only. Supports filters: `q`, `category`, `status`, `priority`, `from`, `to`, `sort`, `page`, `pageSize`. |
-| GET | `/api/cases/{id}` | `CaseService.getById` | Councillor only. Includes notes and activity. |
-| POST | `/api/cases` | `CaseService.submit` | Public. Server generates the reference and returns it. Validate consent, file type and size. |
-| PUT | `/api/cases/{id}` | `changeStatus`, `setPriority`, `assign`, `setFollowUp`, `reopen`, `resolve` | Councillor only. Server records activity. |
-| POST | `/api/cases/{id}/updates` | `CaseService.addUpdate` | Resident-facing update (public). |
-| POST | `/api/cases/{id}/notes` | `CaseService.addNote` | Internal note. Never returned by public endpoints. |
-| POST | `/api/cases/{id}/municipal-reference` | `CaseService.recordMunicipalReference` | Councillor only. May advance status to "Municipal Reference Recorded". |
-| GET | `/api/cases/track/{referenceNumber}` | `CaseService.track` | Public, rate-limited. Returns only `PublicCaseView`. |
-| GET | `/api/projects` | `ProjectService.all` | Public. |
-| GET | `/api/projects/{id}` | `ProjectService.getById` | Public. Includes milestones and public updates. |
-| POST | `/api/projects` | `ProjectService.create` | Councillor only. |
-| PUT | `/api/projects/{id}` | `update`, milestones, public updates | Councillor only. |
-| GET | `/api/announcements` | `AnnouncementService.active` / `all` | Public gets published and non-expired only; councillor gets all. |
-| POST | `/api/announcements` | `AnnouncementService.create` | Councillor only. |
-| PUT | `/api/announcements/{id}` | `update`, `setPublished` | Councillor only. |
-| GET | `/api/dashboard/summary` | `DashboardService.summary` | Councillor only. |
-| GET | `/api/dashboard/reports` | `DashboardService.reports` | Councillor only. CSV can be generated server-side. |
-| GET | `/api/health` | none | Health check. |
+## Angular service to endpoint mapping
 
-DELETE endpoints (cases, projects, announcements) and notification, settings and councillor-profile endpoints will also be needed; they follow the same pattern.
+| Angular service (API implementation) | Endpoints |
+| --- | --- |
+| `CaseService` (`ApiCaseService`) | `load` → `GET /api/cases` (paged), `loadOne` → `GET /api/cases/{id}`, `submit` → `POST /api/cases`, `track` → `POST /api/cases/track/{reference}` with the phone number, `changeStatus`/`resolve`/`reopen` → `PATCH /api/cases/{id}/status`, `recordMunicipalReference` → `POST /api/cases/{id}/municipal-reference`, `addNote` → `POST /api/cases/{id}/notes`, `addUpdate` → `POST /api/cases/{id}/updates`, `setPriority`/`setFollowUp`/`assign` → `PUT /api/cases/{id}`, `delete` → `DELETE /api/cases/{id}`, `assignees` → `GET /api/cases/assignees`, `publicStats` → `GET /api/cases/statistics` |
+| `ProjectService` (`ApiProjectService`) | `GET/POST /api/projects`, `PUT/DELETE /api/projects/{id}`, `POST /api/projects/{id}/milestones`, `PATCH/DELETE /api/projects/{id}/milestones/{milestoneId}`, `POST /api/projects/{id}/updates` |
+| `AnnouncementService` (`ApiAnnouncementService`) | `GET /api/announcements` (public), `GET /api/announcements?includeUnpublished=true` (staff), `POST`, `PUT /{id}`, `PATCH /{id}/publish`, `DELETE /{id}` |
+| `DashboardService` (`ApiDashboardService`) | `GET /api/dashboard/summary`, `GET /api/dashboard/reports`. CSV export runs in the browser from the loaded case list and leaves out contact details. |
+| `SettingsService` (`ApiSettingsService`) | `GET /api/settings`, `PUT /api/settings` (administrators), `PUT /api/settings/councillor-profile` |
+| `AuthService` (`ApiAuthService`) | `GET /api/auth/me`, `GET /api/auth/csrf-token`, `POST /api/auth/login`, `POST /api/auth/logout` |
+| `NotificationService` (`ApiNotificationService`) | No endpoint. The bell lists cases with status "Received by SaronConnect". |
 
-## Public vs private payloads
+## Public and private payloads
 
-`GET /api/cases/track/{referenceNumber}` must return only:
+The tracking page only ever receives `PublicCaseView`, which the API calls `PublicCaseResponse`. It contains no resident name, phone number, email address, internal notes, assignee or activity log. In API mode, a reference number alone is not enough to see it: the resident must also give the phone number used when submitting. A signed-in resident can see their own cases without it.
 
-```json
-{
-  "reference": "SC-2026-1004",
-  "category": "roads-potholes",
-  "title": "...",
-  "description": "...",
-  "location": "...",
-  "submittedAt": "...",
-  "updatedAt": "...",
-  "status": "acknowledged",
-  "assistanceStatus": "Councillor is following up",
-  "municipalReference": null,
-  "updates": [{ "id": "...", "message": "...", "status": "...", "author": "...", "createdAt": "..." }]
-}
-```
+## Server-side rules
 
-It must never include resident name, phone, email, internal notes, assignee or the activity log.
-
-## Server-side rules to enforce
-
-- Reference format `SC-{year}-{sequence}`, unique, generated by the server.
-- A status of "Municipal Reference Recorded" requires a recorded municipal reference.
-- Councillor assistance availability is a server-side setting: reject `POST /api/cases` when it is off.
-- Role-based access: `councillor` and `assistant` roles; residents are anonymous.
-- File uploads: validate content type and size, scan, store outside the web root; downscaling can also happen server-side.
-- Rate-limit public endpoints (`POST /api/cases`, `GET /api/cases/track/...`) and avoid revealing whether a reference exists beyond the public view.
-- POPIA: store consent timestamp, minimise fields, define retention and deletion, audit access to resident data.
-
-## Suggested response shape
-
-Lists: `{ "items": [...], "total": 0, "page": 1, "pageSize": 10 }`. Errors: RFC 7807 problem details (`application/problem+json`).
-
-## Migration steps in Angular
-
-1. Provide `HttpClient` and an interceptor for authentication and errors.
-2. Replace each domain service's reads with `toSignal(http.get(...))` or a store updated from HTTP results.
-3. Keep method names; return Observables for writes.
-4. Delete `DemoDataService`, `demo-seed.ts` and `DemoAuthService`.
+- Each case gets a unique `SC-{year}-{sequence}` reference generated by the server. If two submissions clash, the server retries automatically.
+- "Municipal Reference Recorded" requires a recorded municipal reference. The SaronConnect reference and the municipal reference are separate fields.
+- The councillor-assistance switch is enforced by the server: `POST /api/cases` returns 409 when it is off.
+- Roles are Administrator, Councillor and Resident. Councillors only see cases from their own ward. Residents only see their own cases.
+- Uploads are checked by content (JPEG, PNG or WebP) and size, stored outside the web root under random names, and served only to staff and the case owner.
+- Case submission, tracking and sign-in are rate-limited.
+- Changes, and views of resident details, are written to the audit log.

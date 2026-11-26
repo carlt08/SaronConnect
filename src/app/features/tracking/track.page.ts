@@ -31,11 +31,17 @@ export class TrackPage {
   protected readonly state = signal<LookupState>('idle');
   protected readonly result = signal<PublicCaseView | null>(null);
   protected readonly demoMode = saronConfig.demoMode;
+  protected readonly needsPhone = this.cases.trackingNeedsPhone;
   protected readonly notRecorded = 'Not recorded yet';
 
   protected readonly field = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.pattern(/^\s*SC-\d{4}-\d{3,6}\s*$/i)]
+  });
+
+  protected readonly phone = new FormControl('', {
+    nonNullable: true,
+    validators: this.needsPhone ? [Validators.required, Validators.pattern(/^(\+27|0)[0-9 ()-]{8,14}$/)] : []
   });
 
   protected readonly demoReferences = computed(() => this.cases.newestFirst().slice(0, 4).map((c) => c.reference));
@@ -49,7 +55,13 @@ export class TrackPage {
       if (ref) {
         untracked(() => {
           this.field.setValue(ref);
-          this.lookup(ref);
+          // In API mode the lookup waits for the phone number.
+          if (this.needsPhone && this.phone.invalid) {
+            this.state.set('idle');
+            this.result.set(null);
+          } else {
+            this.lookup(ref);
+          }
         });
       } else {
         untracked(() => {
@@ -62,7 +74,8 @@ export class TrackPage {
 
   protected submit(): void {
     this.field.markAsTouched();
-    if (this.field.invalid) return;
+    this.phone.markAsTouched();
+    if (this.field.invalid || this.phone.invalid) return;
     const ref = this.field.value.trim().toUpperCase();
     if (ref === this.reference()?.toUpperCase()) {
       this.lookup(ref);
@@ -79,7 +92,7 @@ export class TrackPage {
     this.lookupSub?.unsubscribe();
     this.state.set('loading');
     this.result.set(null);
-    this.lookupSub = this.cases.track(ref).subscribe((view) => {
+    this.lookupSub = this.cases.track(ref, this.needsPhone ? this.phone.value.trim() : undefined).subscribe((view) => {
       this.result.set(view);
       this.state.set(view ? 'found' : 'not-found');
     });

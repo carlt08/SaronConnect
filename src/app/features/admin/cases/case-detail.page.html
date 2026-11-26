@@ -20,7 +20,9 @@
       } @else {
         <button type="button" class="btn btn--primary btn--sm" (click)="resolve()"><app-icon name="check-circle" /> Mark resolved</button>
       }
-      <button type="button" class="btn btn--secondary btn--sm danger" (click)="remove()"><app-icon name="trash" /> Delete</button>
+      @if (canDelete()) {
+        <button type="button" class="btn btn--secondary btn--sm danger" (click)="remove()"><app-icon name="trash" /> Delete</button>
+      }
     </div>
   </div>
 
@@ -54,7 +56,15 @@
         <h2 class="card__title"><app-icon name="user" /> Resident <span class="badge badge--warning">Private</span></h2>
         <dl class="facts facts--2">
           <div><dt>Name</dt><dd>{{ c.resident.fullName }}</dd></div>
-          <div><dt>Contact number</dt><dd><a [href]="'tel:' + c.resident.phone.replaceAll(' ', '')">{{ c.resident.phone }}</a></dd></div>
+          <div>
+            <dt>Contact number</dt>
+            <dd>
+              <a [href]="'tel:' + c.resident.phone.replaceAll(' ', '')">{{ c.resident.phone }}</a>
+              @if (whatsAppLink(); as link) {
+                &middot; <a [href]="link" target="_blank" rel="noopener noreferrer" title="Opens WhatsApp with the latest update filled in. You review and send it yourself.">Message on WhatsApp</a>
+              }
+            </dd>
+          </div>
           <div>
             <dt>Email</dt>
             <dd>
@@ -169,8 +179,8 @@
         <div class="field">
           <label class="field__label" for="assignee">Assigned to</label>
           <select id="assignee" class="select" (change)="assign($event)">
-            @for (a of assignees; track a) {
-              <option [value]="a" [selected]="c.assignedTo === a">{{ a }}</option>
+            @for (a of assignees(); track a.value) {
+              <option [value]="a.value" [selected]="(c.assignedToId ?? c.assignedTo) === a.value">{{ a.label }}</option>
             }
           </select>
         </div>

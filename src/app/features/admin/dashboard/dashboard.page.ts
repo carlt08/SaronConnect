@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { saronConfig } from '../../../core/config/saron.config';
+import { AuthService } from '../../../core/services/auth.service';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { SettingsService } from '../../../core/services/settings.service';
@@ -19,6 +21,9 @@ import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 export class DashboardPage {
   private readonly dashboard = inject(DashboardService);
   protected readonly councillor = inject(SettingsService).councillor;
+  private readonly user = inject(AuthService).user;
+  protected readonly welcomeName = computed(() => this.user()?.fullName ?? this.councillor().fullName);
+  protected readonly demoMode = saronConfig.demoMode;
   protected readonly s = this.dashboard.summary;
 
   protected readonly kpis = computed(() => {

@@ -108,9 +108,10 @@ export class ProjectFormPage {
       this.projects.update(this.id() as string, input);
       this.toast.success('Project saved. Public pages are updated.');
     } else {
-      const created = this.projects.create(input);
-      this.toast.success('Project created. You can now add milestones and updates.');
-      void this.router.navigate(['/admin/projects', created.id]);
+      this.projects.create(input).subscribe((created) => {
+        this.toast.success('Project created. You can now add milestones and updates.');
+        void this.router.navigate(['/admin/projects', created.id]);
+      });
     }
   }
 

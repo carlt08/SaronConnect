@@ -1,6 +1,9 @@
-export const environment = {
+import { AppEnvironment } from './environment.model';
+
+// Default production build: demo mode (sample data in the browser, no API calls).
+// For the real system build with: ng build --configuration api
+export const environment: AppEnvironment = {
   production: true,
-  // Placeholder for the future .NET API. Not used while the app runs on demo data.
-  apiBaseUrl: '/api',
-  useDemoData: true
+  dataMode: 'demo',
+  apiBaseUrl: '/api'
 };

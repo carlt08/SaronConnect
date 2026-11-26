@@ -26,7 +26,9 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
         <div class="grid grid--2">
           <article class="card card--pad">
             <h2 class="card__title"><span class="kpi__icon"><app-icon name="user" /></span> Ward office</h2>
-            <p class="small muted">Demonstration details. The councillor can update these in Settings.</p>
+              @if (demoMode) {
+                <p class="small muted">Demonstration details. The councillor can update these in Settings.</p>
+              }
             <dl class="facts">
               <div><dt>Ward councillor</dt><dd>{{ councillor().fullName }}</dd></div>
               <div><dt>Ward</dt><dd>{{ councillor().ward }}</dd></div>
@@ -52,6 +54,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
   `
 })
 export class ContactPage {
+  protected readonly demoMode = saronConfig.demoMode;
   protected readonly municipal = inject(MunicipalReportingService);
   protected readonly councillor = inject(SettingsService).councillor;
   protected readonly toBeConfirmed = saronConfig.toBeConfirmed;

@@ -12,7 +12,9 @@
     </nav>
     <div class="sidebar__foot">
       <a routerLink="/" target="_blank" class="sidebar__public"><app-icon name="external-link" /> View public site</a>
-      <p class="sidebar__demo">Demo environment. Sample data only.</p>
+      @if (demoMode) {
+        <p class="sidebar__demo">Demo environment. Sample data only.</p>
+      }
     </div>
   </aside>
   @if (drawerOpen()) {
@@ -62,14 +64,14 @@
         <div class="menu-wrap">
           <button type="button" class="profile-btn" [attr.aria-expanded]="panel() === 'profile'" (click)="togglePanel('profile')">
             <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-            <span class="profile-btn__name only-desktop">{{ councillor().fullName }}</span>
+            <span class="profile-btn__name only-desktop">{{ displayName() }}</span>
             <app-icon name="chevron-down" />
           </button>
           @if (panel() === 'profile') {
             <div class="dropdown" role="menu">
               <div class="dropdown__head dropdown__head--col">
-                <strong>{{ councillor().fullName }}</strong>
-                <span class="small muted">{{ councillor().title }}</span>
+                <strong>{{ displayName() }}</strong>
+                <span class="small muted">{{ demoMode ? councillor().title : user()?.role }}</span>
               </div>
               <a routerLink="/admin/settings" role="menuitem" class="dropdown__item"><app-icon name="sliders" /> Settings</a>
               <a routerLink="/" target="_blank" role="menuitem" class="dropdown__item"><app-icon name="external-link" /> View public site</a>

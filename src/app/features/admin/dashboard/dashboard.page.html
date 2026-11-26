@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
-    <h1>Welcome back, {{ councillor().fullName }}</h1>
-    <p class="muted">Here is what needs your attention today. All data is demonstration data.</p>
+    <h1>Welcome back, {{ welcomeName() }}</h1>
+    <p class="muted">Here is what needs your attention today.{{ demoMode ? ' All data is demonstration data.' : '' }}</p>
   </div>
   <a routerLink="/admin/cases" class="btn btn--primary"><app-icon name="clipboard" /> Manage cases</a>
 </div>

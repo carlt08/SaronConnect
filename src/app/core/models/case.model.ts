@@ -58,7 +58,8 @@ export type CaseActivityType =
   | 'reference'
   | 'follow-up'
   | 'assignment'
-  | 'priority';
+  | 'priority'
+  | 'details';
 
 /** Internal audit trail entry. */
 export interface CaseActivity {
@@ -81,6 +82,8 @@ export interface Case {
   status: CaseStatus;
   priority: CasePriority;
   assignedTo: string;
+  /** API mode only: the user id of the assigned staff member. */
+  assignedToId?: string;
   municipalReference?: string;
   /** Date only: yyyy-MM-dd */
   followUpDate?: string;
@@ -116,4 +119,23 @@ export interface PublicCaseView {
   assistanceStatus: string;
   municipalReference?: string;
   updates: CaseUpdate[];
+}
+
+/** What the resident sees straight after submitting. Contains no private details. */
+export interface CaseReceipt {
+  reference: string;
+  category: CaseCategory;
+  title: string;
+  location: string;
+  submittedAt: string;
+}
+
+export interface AssigneeOption {
+  value: string;
+  label: string;
+}
+
+export interface PublicCaseStats {
+  received: number;
+  resolved: number;
 }

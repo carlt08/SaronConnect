@@ -1,10 +1,12 @@
+import { isDemoMode } from './app-mode.config';
+
 /**
  * Central application configuration.
  * The values under "defaults" seed the demo settings; the councillor can change
  * them at runtime in Admin > Settings (stored in the browser).
  */
 export const saronConfig = {
-  demoMode: true,
+  demoMode: isDemoMode,
   municipalReportingUrl: 'https://www.drakenstein.gov.za/sites/dw/SitePages/SeeClickFix.aspx',
   councillorAssistanceEnabled: true,
 

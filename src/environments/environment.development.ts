@@ -1,6 +1,8 @@
-export const environment = {
+import { AppEnvironment } from './environment.model';
+
+// npm start: demo mode. Use npm run start:api to work against the API instead.
+export const environment: AppEnvironment = {
   production: false,
-  // Placeholder for the future .NET API. Not used while the app runs on demo data.
-  apiBaseUrl: 'https://localhost:5001/api',
-  useDemoData: true
+  dataMode: 'demo',
+  apiBaseUrl: '/api'
 };

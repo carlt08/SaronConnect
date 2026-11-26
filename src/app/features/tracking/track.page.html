@@ -19,6 +19,17 @@
           <span class="field__hint">You will find it on your confirmation screen. Municipal ticket numbers from SeeClickFix will not work here.</span>
         }
       </div>
+      @if (needsPhone) {
+        <div class="field" [class.field--invalid]="phone.invalid && phone.touched">
+          <label class="field__label" for="trackPhone">Phone number used for the request</label>
+          <input id="trackPhone" class="input" type="tel" [formControl]="phone" autocomplete="tel" placeholder="071 234 5678" />
+          @if (phone.invalid && phone.touched) {
+            <span class="field__error" role="alert">Enter the phone number you gave when you submitted the request.</span>
+          } @else {
+            <span class="field__hint">This keeps your request private: a reference number alone is not enough to view it.</span>
+          }
+        </div>
+      }
       @if (demoMode && demoReferences().length) {
         <p class="small muted demo-refs">
           Demo references to try:
@@ -35,7 +46,7 @@
       }
       @case ('not-found') {
         <div class="card">
-          <app-empty-state icon="search" title="No request found" message="Check the reference and try again. References look like SC-2026-1001.">
+          <app-empty-state icon="search" title="No request found" [message]="needsPhone ? 'Check the reference and the phone number, then try again. References look like SC-2026-1001.' : 'Check the reference and try again. References look like SC-2026-1001.'">
             <a routerLink="/report" class="btn btn--secondary">Report an issue</a>
           </app-empty-state>
         </div>

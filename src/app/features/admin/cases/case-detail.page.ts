@@ -6,6 +6,7 @@ import { CASE_CATEGORIES, CASE_PRIORITIES, CASE_STATUSES, CONTACT_METHODS, label
 import { saronConfig } from '../../../core/config/saron.config';
 import { CasePriority, CaseStatus } from '../../../core/models';
 import { CaseService } from '../../../core/services/case.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
@@ -23,6 +24,7 @@ import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
 })
 export class CaseDetailPage {
   private readonly cases = inject(CaseService);
+  private readonly auth = inject(AuthService);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
@@ -31,7 +33,9 @@ export class CaseDetailPage {
 
   protected readonly statuses = CASE_STATUSES;
   protected readonly priorities = CASE_PRIORITIES;
-  protected readonly assignees = saronConfig.assignees;
+  protected readonly assignees = this.cases.assignees;
+  /** The API only lets administrators delete cases. */
+  protected readonly canDelete = computed(() => saronConfig.demoMode || this.auth.user()?.role === 'Administrator');
 
   protected readonly case = computed(() => this.cases.getById(this.id()));
   protected readonly categoryLabel = computed(() => labelOf(CASE_CATEGORIES, this.case()?.category));
@@ -41,6 +45,18 @@ export class CaseDetailPage {
   protected readonly updatesNewestFirst = computed(() => [...(this.case()?.updates ?? [])].reverse());
   protected readonly notesNewestFirst = computed(() => [...(this.case()?.notes ?? [])].reverse());
   protected readonly activityNewestFirst = computed(() => [...(this.case()?.activity ?? [])].reverse());
+
+  /** Free WhatsApp click-to-chat link (wa.me): opens WhatsApp with a message the staff member sends themselves. */
+  protected readonly whatsAppLink = computed(() => {
+    const c = this.case();
+    const digits = c?.resident.phone.replace(/\D/g, '') ?? '';
+    const international = digits.length === 10 && digits.startsWith('0') ? `27${digits.slice(1)}` : digits;
+    if (!c || international.length < 9) return null;
+    const latest = c.updates.at(-1)?.message;
+    const text = `Hello ${c.resident.fullName}, this is the ward councillor's office about your SaronConnect request ${c.reference}.` +
+      (latest ? ` Latest update: ${latest}` : '');
+    return `https://wa.me/${international}?text=${encodeURIComponent(text)}`;
+  });
 
   private readonly currentStatus = computed(() => this.case()?.status);
   private readonly currentFollowUp = computed(() => this.case()?.followUpDate ?? '');
@@ -112,7 +128,7 @@ export class CaseDetailPage {
     if (!c) return;
     const ok = await this.confirm.ask({
       title: 'Delete this case?',
-      message: `${c.reference} will be removed from the demo data, including its notes and updates. This cannot be undone.`,
+      message: `${c.reference} will be permanently removed, including its notes and updates. This cannot be undone.`,
       confirmLabel: 'Delete case',
       danger: true
     });

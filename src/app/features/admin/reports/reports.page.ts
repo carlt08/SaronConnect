@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { saronConfig } from '../../../core/config/saron.config';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -14,7 +15,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
     <div class="page-head">
       <div>
         <h1>Reports</h1>
-        <p class="muted">An overview of cases handled through SaronConnect (demonstration data).</p>
+        <p class="muted">An overview of cases handled through SaronConnect{{ demoMode ? ' (demonstration data)' : '' }}.</p>
       </div>
       <button type="button" class="btn btn--primary" (click)="export()"><app-icon name="download" /> Export cases to CSV</button>
     </div>
@@ -70,6 +71,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 export class ReportsPage {
   private readonly dashboard = inject(DashboardService);
   private readonly toast = inject(ToastService);
+  protected readonly demoMode = saronConfig.demoMode;
 
   protected readonly r = this.dashboard.reports;
   protected readonly categoryData = computed(() => this.r().byCategory.map((i) => ({ label: i.label, value: i.count })));

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { saronConfig } from '../../core/config/saron.config';
 import { PROJECT_CATEGORIES, PROJECT_STATUSES } from '../../core/config/labels.config';
 import { ProjectService } from '../../core/services/project.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -18,12 +19,14 @@ import { ProjectCardComponent } from '../../shared/components/project-card/proje
 
     <section class="section">
       <div class="container stack">
-        <div class="alert alert--warning" role="note">
-          <app-icon name="alert-triangle" />
-          <div>
-            <strong>Demonstration projects.</strong> The projects below are sample records that show how SaronConnect can share progress. They are not approved or funded municipal projects.
+        @if (demoMode) {
+          <div class="alert alert--warning" role="note">
+            <app-icon name="alert-triangle" />
+            <div>
+              <strong>Demonstration projects.</strong> The projects below are sample records that show how SaronConnect can share progress. They are not approved or funded municipal projects.
+            </div>
           </div>
-        </div>
+        }
 
         <div class="filters">
           <div class="field">
@@ -76,6 +79,7 @@ import { ProjectCardComponent } from '../../shared/components/project-card/proje
   `
 })
 export class DevelopmentPage {
+  protected readonly demoMode = saronConfig.demoMode;
   private readonly projects = inject(ProjectService);
   protected readonly statuses = PROJECT_STATUSES;
   protected readonly categories = PROJECT_CATEGORIES;
